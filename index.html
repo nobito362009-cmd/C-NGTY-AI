@@ -1,4 +1,4 @@
-```html
+html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -16,7 +16,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    /* Cấu hình nền tối và font Inter toàn trang */
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       margin: 0;
@@ -24,14 +23,12 @@
       background-color: #090d16;
       color: #f8fafc;
     }
-    /* Vùng chứa Canvas 3D chiếm toàn màn hình */
     #officeCanvas {
       position: fixed;
       inset: 0;
       z-index: 0;
       touch-action: none;
     }
-    /* Lớp nhãn 3D nổi chiếu từ tọa độ Three.js lên màn hình 2D */
     #labelsLayer {
       position: fixed;
       inset: 0;
@@ -39,7 +36,6 @@
       pointer-events: none;
       overflow: hidden;
     }
-    /* Hiệu ứng kính mờ tối (glassmorphism) */
     .glass {
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(12px);
@@ -193,7 +189,7 @@
         </button>
       </div>
       <p class="text-[11px] text-slate-300 leading-relaxed">
-        Dán <strong>1 Key OpenRouter</strong> để gọi cùng lúc 4 AI thật, hoặc dán Key riêng cho từng nhân viên bên dưới. Hỗ trợ đầy đủ cả định dạng Gemini Key mới <strong>AQ.</strong> và cũ <strong>AIza...</strong>.
+        Dán <strong>1 Key OpenRouter</strong> để gọi cùng lúc 4 AI thật, hoặc dán Key riêng cho từng nhân viên bên dưới. Hỗ trợ đầy đủ định dạng Gemini Key mới <strong>AQ.</strong> và cũ <strong>AIza...</strong>.
       </p>
       <div class="space-y-2.5 text-xs">
         <div class="p-2.5 rounded-xl bg-blue-950/50 border border-blue-500/40">
@@ -202,7 +198,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-medium text-purple-300 mb-1">Gemini (Phòng Marketing - Google AI Studio)</label>
-          <input id="keyGeminiInput" type="password" placeholder="AQ. hoặc AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input id="keyGeminiInput" type="password" placeholder="AQ... hoặc AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
         </div>
         <div>
           <label class="block text-[11px] font-medium text-cyan-300 mb-1">Claude (Phòng Công nghệ - Anthropic)</label>
@@ -253,7 +249,6 @@
     let currentLookAt = new THREE.Vector3(0, 0.8, 0.2);
     let desiredLookAt = new THREE.Vector3(0, 0.8, 0.2);
 
-    // Cập nhật huy hiệu trạng thái API trên thanh tiêu đề
     function updateApiBadge() {
       const badge = document.getElementById("aiModeBadge");
       const count = apiKeys.openrouter ? 4 : [apiKeys.claude, apiKeys.openai, apiKeys.gemini, apiKeys.deepseek].filter(Boolean).length;
@@ -285,7 +280,6 @@
       return g;
     }
 
-    // Khởi tạo toàn bộ không gian Văn phòng AI 3D
     function initOffice() {
       const c = document.getElementById("officeCanvas");
       const w = c.clientWidth || window.innerWidth;
@@ -354,7 +348,6 @@
         g.add(bot); a.meshGroup = g; scene.add(g);
       });
 
-      // Tương tác kéo xoay / zoom / click chọn phòng
       const dom = renderer.domElement;
       let downPos = { x: 0, y: 0 };
       dom.addEventListener("pointerdown", e => { isDragging = true; prevPtr = downPos = { x: e.clientX, y: e.clientY }; });
@@ -492,15 +485,14 @@
     // Gọi API trực tiếp tới từng nhà cung cấp
     async function callProviderAPI(provider, prompt) {
       if (provider === "gemini" && apiKeys.gemini) {
-        // Hỗ trợ cả khóa định dạng mới AQ. lẫn AIza...
         const cleanKey = apiKeys.gemini.trim().replace(/^['"]|['"]$/g, "");
-        // Bỏ hoàn toàn gemini-1.5-flash (nguyên nhân gây lỗi HTTP 405)
-        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        // Cập nhật danh sách model mới nhất (loại bỏ hoàn toàn 2.5, 2.0, 1.5)
+        const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
         const allErrs = [];
 
         for (const m of models) {
           try {
-            // Chỉ truyền API key qua query param ?key= (không gửi trùng header x-goog-api-key)
+            // Chỉ truyền API key qua query param ?key= (KHÔNG gửi header x-goog-api-key)
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`;
             const res = await fetch(url, {
               method: "POST",
@@ -521,7 +513,6 @@
             allErrs.push(`[${m}] ${e.message || "Lỗi kết nối mạng / CORS"}`);
           }
         }
-        // Gom toàn bộ lỗi thật của tất cả model Gemini
         throw new Error(allErrs.join(" | "));
       }
 
@@ -584,10 +575,15 @@
       const prompt = `Bạn là ${agent.name} (${agent.dept}). Chủ tịch vừa giao lệnh: "${cmd}". Trả về MỘT khối code HTML hoàn chỉnh (tự chứa CSS/JS, giao diện tối hiện đại, chạy được ngay trong iframe). Nếu là game hãy code game chơi được ngay; nếu là báo cáo/câu hỏi hãy trình bày thành trang HTML đẹp mắt. Chỉ trả về code HTML, không giải thích thừa.`;
 
       if (apiKeys.openrouter) {
-        const map = { sales: "openai/gpt-4o-mini", tech: "anthropic/claude-3.5-sonnet", mkt: "google/gemini-2.5-flash", fin: "deepseek/deepseek-chat" };
+        const map = {
+          sales: "openai/gpt-4o-mini",
+          tech: "anthropic/claude-3.5-sonnet",
+          mkt: "google/gemini-3.5-flash-lite",
+          fin: "deepseek/deepseek-chat"
+        };
         let raw = "";
         try {
-          raw = cleanHtml(await callOpenRouter(map[agent.id] || "google/gemini-2.5-flash", prompt));
+          raw = cleanHtml(await callOpenRouter(map[agent.id] || "google/gemini-3.5-flash-lite", prompt));
         } catch (e) {
           raw = cleanHtml(await callOpenRouter("openrouter/free", prompt));
         }
@@ -645,16 +641,15 @@
         } catch (err) {
           const msg = err?.message || "Lỗi kết nối API";
           addFeed(`<span class="text-rose-400"><strong>[Lỗi API thật]:</strong> ${msg}</span>`);
-          // Hiển thị thẳng toàn bộ thông báo lỗi thật từ Google lên modal kết quả
           result = {
             title: `Lỗi kết nối API: ${agent.name}`,
-            html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fb7185;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:13px;word-break:break-word;color:#fda4af}</style></head><body><h2>❌ Gọi AI Thật thất bại</h2><p style="font-size:13px;color:#cbd5e1">Lệnh của Chủ tịch: <strong>${text}</strong></p><div class="box">${msg}</div><p style="font-size:12px;color:#94a3b8;margin-top:12px">Đã kiểm tra trên <strong>gemini-2.5-flash</strong> và <strong>gemini-2.0-flash</strong> (truyền qua ?key=). Hãy kiểm tra lại thông báo lỗi ở trên hoặc thử dùng <strong>OpenRouter Key</strong>.</p></body></html>`
+            html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fb7185;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:13px;word-break:break-word;color:#fda4af}</style></head><body><h2>❌ Gọi AI Thật thất bại</h2><p style="font-size:13px;color:#cbd5e1">Lệnh của Chủ tịch: <strong>${text}</strong></p><div class="box">${msg}</div><p style="font-size:12px;color:#94a3b8;margin-top:12px">Đã gọi trên <strong>gemini-3.5-flash-lite</strong> và <strong>gemini-3.8-flash</strong> (qua query param ?key=). Hãy kiểm tra lại thông báo lỗi ở trên hoặc thử dùng <strong>OpenRouter Key</strong>.</p></body></html>`
           };
         }
       } else {
         result = {
           title: `Chưa gắn API Key`,
-          html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fbbf24;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px;font-size:13px}</style></head><body><h2>Chưa cấu hình API Key</h2><div class="box">Bấm nút <strong>AI Thật (API)</strong> ở góc trên và dán <strong>Gemini API Key (AQ. hoặc AIza...)</strong> hoặc <strong>OpenRouter Key</strong> rồi nhấn <strong>Lưu &amp; Kích hoạt</strong>.</div></body></html>`
+          html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fbbf24;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px;font-size:13px}</style></head><body><h2>⚠️ Chưa cấu hình API Key</h2><div class="box">Bấm nút <strong>AI Thật (API)</strong> ở góc trên và dán <strong>Gemini API Key (AQ... hoặc AIza...)</strong> hoặc <strong>OpenRouter Key</strong> rồi nhấn <strong>Lưu &amp; Kích hoạt</strong>.</div></body></html>`
         };
       }
 
@@ -807,4 +802,3 @@
   </script>
 </body>
 </html>
-```
