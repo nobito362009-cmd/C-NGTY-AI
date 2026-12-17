@@ -1,16 +1,22 @@
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Văn phòng AI 3D — Tòa nhà Điều hành Chủ tịch</title>
+  <!-- Tailwind CSS 3.4.17 -->
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Lucide Icons 0.460.0 -->
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* Cấu hình nền tối và font Inter toàn trang */
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       margin: 0;
@@ -18,12 +24,14 @@
       background-color: #090d16;
       color: #f8fafc;
     }
+    /* Vùng chứa Canvas 3D chiếm toàn màn hình */
     #officeCanvas {
       position: fixed;
       inset: 0;
       z-index: 0;
       touch-action: none;
     }
+    /* Lớp nhãn 3D nổi chiếu từ tọa độ Three.js lên màn hình 2D */
     #labelsLayer {
       position: fixed;
       inset: 0;
@@ -31,6 +39,7 @@
       pointer-events: none;
       overflow: hidden;
     }
+    /* Hiệu ứng kính mờ tối (glassmorphism) */
     .glass {
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(12px);
@@ -46,30 +55,30 @@
   </style>
 </head>
 <body class="select-none">
-  <!-- 3D Office Canvas -->
+  <!-- Nền Canvas 3D -->
   <div id="officeCanvas"></div>
 
-  <!-- Projected 3D Labels Layer -->
+  <!-- Lớp nhãn 3D nổi -->
   <div id="labelsLayer"></div>
 
-  <!-- Compact Top Header -->
-  <header class="fixed top-0 left-0 right-0 z-20 p-2.5 pl-14 sm:p-4 pointer-events-none">
+  <!-- Thanh tiêu đề trên cùng -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 pointer-events-none">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <div class="glass rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-3 pointer-events-auto min-w-0">
         <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-600 flex items-center justify-center shrink-0">
-          <i data-lucide="building-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white"></i>
+          <i data-lucide="building-2" class="w-4 h-4 text-white"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 sm:gap-2">
             <h1 class="text-xs sm:text-base font-bold text-white truncate">Văn phòng AI 3D</h1>
-            <span id="aiModeBadge" class="text-[10px] sm:text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 sm:px-2 py-0.5 rounded-full font-medium shrink-0">4/4 AI</span>
+            <span id="aiModeBadge" class="text-[10px] sm:text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-medium shrink-0">4/4 AI</span>
           </div>
           <p class="hidden sm:block text-[11px] text-slate-400">Chủ tịch: Bạn · Giao bất kỳ việc gì cho 4 phòng ban AI thực thi</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
-        <button id="openApiModalBtn" class="glass hover:bg-slate-800 text-xs font-medium px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 text-amber-300 border-amber-500/30 transition cursor-pointer" title="Kết nối Gemini API Key để AI làm mọi việc">
+        <button id="openApiModalBtn" class="glass hover:bg-slate-800 text-xs font-medium px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 text-amber-300 border border-amber-500/30 transition cursor-pointer" title="Cấu hình API Key">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
           <span class="hidden sm:inline">AI Thật (API)</span>
         </button>
@@ -89,7 +98,7 @@
     </div>
   </header>
 
-  <!-- Left Panel: Hidden by default on mobile -->
+  <!-- Bảng danh sách phòng ban bên trái -->
   <aside id="rosterPanel" class="hidden md:block fixed top-16 sm:top-20 left-2.5 sm:left-4 z-30 w-64 sm:w-72 glass rounded-2xl p-3.5 space-y-2.5 max-h-[55vh] overflow-y-auto shadow-2xl">
     <div class="flex items-center justify-between px-1">
       <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Phòng ban &amp; Nhân sự AI</span>
@@ -105,32 +114,32 @@
       <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
     </button>
     <div id="rosterList" class="space-y-2">
-      <!-- Populated by JS -->
+      <!-- Render tự động bằng JS -->
     </div>
   </aside>
 
-  <!-- Compact Bottom Command Bar -->
+  <!-- Thanh ra lệnh dưới cùng -->
   <section class="fixed bottom-2.5 sm:bottom-5 left-2.5 right-2.5 z-20 pointer-events-none">
-    <div id="cmdDock" class="max-w-2xl mx-auto glass rounded-2xl p-2.5 sm:p-3.5 space-y-2 pointer-events-auto shadow-2xl">
+    <div class="max-w-2xl mx-auto glass rounded-2xl p-2.5 sm:p-3.5 space-y-2 pointer-events-auto shadow-2xl">
       <div class="flex items-center justify-between gap-2">
         <div id="officeFeed" class="flex-1 text-[11px] sm:text-xs text-slate-200 bg-slate-950/80 border border-slate-700/80 rounded-xl px-2.5 sm:px-3 py-2 max-h-20 sm:max-h-28 overflow-y-auto space-y-1.5">
-          <div class="text-blue-300"><strong>[Hệ thống]</strong> Văn phòng AI 3D sẵn sàng! Bấm nút ✨ góc trên để gắn API Key (AI Thật) trước khi giao việc bất kỳ.</div>
+          <div class="text-blue-300"><strong>[Hệ thống]</strong> Văn phòng AI 3D sẵn sàng! Bấm nút ✨ góc trên để gắn API Key (AI Thật) trước khi giao việc.</div>
         </div>
         <button id="toggleCmdBodyBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800/60 border border-slate-700/60 shrink-0 cursor-pointer" title="Thu gọn / Mở rộng">
           <i data-lucide="chevron-down" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div id="cmdBody" class="space-y-2">
+      <div id="cmdBody">
         <form id="orderForm" class="flex items-center gap-1.5 sm:gap-2">
-          <select id="targetAgentSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-[11px] sm:text-xs text-slate-200 max-w-[110px] sm:max-w-none focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <select id="targetAgentSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-[11px] sm:text-xs text-slate-200 max-w-[115px] sm:max-w-none focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="ALL">Tự chọn AI</option>
             <option value="tech">Claude (Công nghệ)</option>
             <option value="sales">ChatGPT (Kinh doanh)</option>
             <option value="mkt">Gemini (Marketing)</option>
             <option value="fin">DeepSeek (Tài chính)</option>
           </select>
-          <input id="orderInput" type="text" placeholder="Giao bất kỳ việc gì cho nhân viên..." class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700 rounded-xl px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <input id="orderInput" type="text" placeholder="Giao bất kỳ việc gì cho nhân viên..." class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           <button type="submit" class="bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs sm:text-sm font-medium px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1 transition shrink-0 cursor-pointer">
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Ra lệnh</span>
@@ -140,7 +149,7 @@
     </div>
   </section>
 
-  <!-- Modal: Live Deliverable / Game / Code Output -->
+  <!-- Modal Chạy thử / Xem Code sản phẩm -->
   <div id="codeModal" class="fixed inset-0 z-40 bg-slate-950/85 hidden items-center justify-center p-3 sm:p-6">
     <div class="glass rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-2xl border border-cyan-500/40">
       <div class="flex items-center justify-between gap-2">
@@ -158,12 +167,10 @@
         <button id="tabSourceBtn" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Xem &amp; Chép Code</button>
       </div>
 
-      <!-- Live Iframe Preview -->
       <div id="playView" class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
         <iframe id="deliverableFrame" class="w-full h-[340px] sm:h-[400px] border-0 bg-slate-950"></iframe>
       </div>
 
-      <!-- Source Code View -->
       <div id="sourceView" class="hidden space-y-2">
         <div class="flex justify-end">
           <button id="copyCodeBtn" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-medium cursor-pointer">Sao chép Code</button>
@@ -173,7 +180,7 @@
     </div>
   </div>
 
-  <!-- Modal: Connect Real 4-AI API Keys -->
+  <!-- Modal Cấu hình API Key -->
   <div id="apiModal" class="fixed inset-0 z-50 bg-slate-950/85 hidden items-center justify-center p-4">
     <div class="glass rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl border border-amber-500/40 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -186,12 +193,16 @@
         </button>
       </div>
       <p class="text-[11px] text-slate-300 leading-relaxed">
-        Dán <strong>1 Key OpenRouter</strong> để gọi cùng lúc cả 4 AI thật (Claude, ChatGPT, Gemini, DeepSeek), hoặc dán Key riêng cho từng nhân viên bên dưới.
+        Dán <strong>1 Key OpenRouter</strong> để gọi cùng lúc 4 AI thật, hoặc dán Key riêng cho từng nhân viên bên dưới. Hỗ trợ đầy đủ cả định dạng Gemini Key mới <strong>AQ.</strong> và cũ <strong>AIza...</strong>.
       </p>
       <div class="space-y-2.5 text-xs">
         <div class="p-2.5 rounded-xl bg-blue-950/50 border border-blue-500/40">
-          <label class="block text-[11px] font-semibold text-blue-300 mb-1">OpenRouter Key (1 Key cho cả 4 AI thật)</label>
+          <label class="block text-[11px] font-semibold text-blue-300 mb-1">OpenRouter Key (1 Key cho cả 4 AI)</label>
           <input id="keyOpenrouterInput" type="password" placeholder="sk-or-v1-..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-purple-300 mb-1">Gemini (Phòng Marketing - Google AI Studio)</label>
+          <input id="keyGeminiInput" type="password" placeholder="AQ. hoặc AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
         </div>
         <div>
           <label class="block text-[11px] font-medium text-cyan-300 mb-1">Claude (Phòng Công nghệ - Anthropic)</label>
@@ -200,10 +211,6 @@
         <div>
           <label class="block text-[11px] font-medium text-emerald-300 mb-1">ChatGPT (Phòng Kinh doanh - OpenAI)</label>
           <input id="keyOpenaiInput" type="password" placeholder="sk-..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div>
-          <label class="block text-[11px] font-medium text-purple-300 mb-1">Gemini (Phòng Marketing - Google)</label>
-          <input id="keyGeminiInput" type="password" placeholder="AQ... hoặc AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
         </div>
         <div>
           <label class="block text-[11px] font-medium text-amber-300 mb-1">DeepSeek (Phòng Tài chính - DeepSeek)</label>
@@ -218,136 +225,71 @@
   </div>
 
   <script>
+    // Danh sách 4 phòng ban AI
     const AGENTS = [
-      {
-        id: "sales",
-        name: "ChatGPT",
-        dept: "Phòng Kinh doanh",
-        color: 0x10b981,
-        carpetColor: 0x064e3b,
-        badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40",
-        pos: { x: -5.2, z: 3.2 },
-        doorSide: "right",
-        status: "Sẵn sàng",
-        task: "Theo dõi khách hàng B2B",
-        progress: 100,
-        working: false,
-        meshGroup: null,
-        screenMat: null,
-        headMesh: null,
-        ringMesh: null
-      },
-      {
-        id: "tech",
-        name: "Claude",
-        dept: "Phòng Công nghệ",
-        color: 0x06b6d4,
-        carpetColor: 0x164e63,
-        badgeClass: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
-        pos: { x: 5.2, z: 3.2 },
-        doorSide: "left",
-        status: "Sẵn sàng",
-        task: "Sẵn sàng code game & app",
-        progress: 100,
-        working: false,
-        meshGroup: null,
-        screenMat: null,
-        headMesh: null,
-        ringMesh: null
-      },
-      {
-        id: "mkt",
-        name: "Gemini",
-        dept: "Phòng Marketing",
-        color: 0xa855f7,
-        carpetColor: 0x4c1d95,
-        badgeClass: "bg-purple-500/20 text-purple-300 border-purple-500/40",
-        pos: { x: -5.2, z: -2.8 },
-        doorSide: "right",
-        status: "Sẵn sàng",
-        task: "Lên kế hoạch nội dung",
-        progress: 100,
-        working: false,
-        meshGroup: null,
-        screenMat: null,
-        headMesh: null,
-        ringMesh: null
-      },
-      {
-        id: "fin",
-        name: "DeepSeek",
-        dept: "Phòng Tài chính",
-        color: 0xf59e0b,
-        carpetColor: 0x78350f,
-        badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40",
-        pos: { x: 5.2, z: -2.8 },
-        doorSide: "left",
-        status: "Sẵn sàng",
-        task: "Cân đối quỹ tiền mặt",
-        progress: 100,
-        working: false,
-        meshGroup: null,
-        screenMat: null,
-        headMesh: null,
-        ringMesh: null
-      }
+      { id: "sales", name: "ChatGPT", dept: "Phòng Kinh doanh", color: 0x10b981, carpetColor: 0x064e3b, badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", pos: { x: -5.2, z: 3.2 }, doorSide: "right", status: "Sẵn sàng", task: "Theo dõi khách hàng B2B", progress: 100, working: false, meshGroup: null, screenMat: null, headMesh: null, ringMesh: null },
+      { id: "tech", name: "Claude", dept: "Phòng Công nghệ", color: 0x06b6d4, carpetColor: 0x164e63, badgeClass: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40", pos: { x: 5.2, z: 3.2 }, doorSide: "left", status: "Sẵn sàng", task: "Sẵn sàng code game & app", progress: 100, working: false, meshGroup: null, screenMat: null, headMesh: null, ringMesh: null },
+      { id: "mkt", name: "Gemini", dept: "Phòng Marketing", color: 0xa855f7, carpetColor: 0x4c1d95, badgeClass: "bg-purple-500/20 text-purple-300 border-purple-500/40", pos: { x: -5.2, z: -2.8 }, doorSide: "right", status: "Sẵn sàng", task: "Lên kế hoạch nội dung", progress: 100, working: false, meshGroup: null, screenMat: null, headMesh: null, ringMesh: null },
+      { id: "fin", name: "DeepSeek", dept: "Phòng Tài chính", color: 0xf59e0b, carpetColor: 0x78350f, badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40", pos: { x: 5.2, z: -2.8 }, doorSide: "left", status: "Sẵn sàng", task: "Cân đối quỹ tiền mặt", progress: 100, working: false, meshGroup: null, screenMat: null, headMesh: null, ringMesh: null }
     ];
 
     let scene, camera, renderer, raycaster, pointer;
-    let animId = null;
-    let selectedAgentId = null;
-    let autoOrbit = false;
-    let dataPackets = [];
-    let deliverablesStore = [];
+    let animId = null, selectedAgentId = null, autoOrbit = false;
+    let dataPackets = [], deliverablesStore = [];
     let apiKeys = { openrouter: "", claude: "", openai: "", gemini: "", deepseek: "" };
+
     try {
       const saved = localStorage.getItem("ai_office_4keys");
       if (saved) apiKeys = { ...apiKeys, ...JSON.parse(saved) };
     } catch (e) {}
-    function hasAnyApiKey() {
-      return Boolean(apiKeys.openrouter || apiKeys.claude || apiKeys.openai || apiKeys.gemini || apiKeys.deepseek);
-    }
 
-    let isDragging = false;
-    let prevPtr = { x: 0, y: 0 };
-    let camTheta = 0.45;
-    let camPhi = 0.88;
+    const hasAnyApiKey = () => Boolean(apiKeys.openrouter || apiKeys.claude || apiKeys.openai || apiKeys.gemini || apiKeys.deepseek);
+
+    // Thông số điều khiển camera 3D
+    let isDragging = false, prevPtr = { x: 0, y: 0 };
+    let camTheta = 0.45, camPhi = 0.88;
     let camRadius = window.innerWidth < 640 ? 25.5 : 21.0;
     let desiredRadius = camRadius;
     let currentLookAt = new THREE.Vector3(0, 0.8, 0.2);
     let desiredLookAt = new THREE.Vector3(0, 0.8, 0.2);
 
-    const TEMPLATES = {
-      shooter: {
-        title: "Game Bắn Máy Bay Không Gian",
-        html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#020617;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}canvas{border:1px solid #1e293b;border-radius:10px;background:#090d16;touch-action:none}.hud{display:flex;gap:16px;margin-bottom:8px;font-size:13px}.btns{display:flex;gap:12px;margin-top:8px}button{background:#1e293b;color:#fff;border:1px solid #334155;padding:8px 14px;border-radius:8px;font-size:13px}</style></head><body><div class="hud"><span>Điểm: <b id="sc">0</b></span><span>Mạng: <b id="hp">3</b></span></div><canvas id="c" width="320" height="250"></canvas><div class="btns"><button onclick="px=Math.max(20,px-25)">◀ Trái</button><button onclick="shoot()">🔥 Bắn</button><button onclick="px=Math.min(300,px+25)">Phải ▶</button></div><script>const c=document.getElementById("c"),ctx=c.getContext("2d");let px=160,bullets=[],enemies=[],sc=0,hp=3;function shoot(){bullets.push({x:px,y:215});}document.onkeydown=e=>{if(e.key==="ArrowLeft")px=Math.max(20,px-18);if(e.key==="ArrowRight")px=Math.min(300,px+18);if(e.key===" "||e.key==="ArrowUp")shoot();};setInterval(()=>{if(Math.random()<0.08)enemies.push({x:20+Math.random()*280,y:0});bullets.forEach(b=>b.y-=7);enemies.forEach(en=>en.y+=2.4);bullets=bullets.filter(b=>b.y>0);enemies=enemies.filter(en=>{for(let i=bullets.length-1;i>=0;i--){if(Math.hypot(bullets[i].x-en.x,bullets[i].y-en.y)<16){bullets.splice(i,1);sc+=10;return false;}}if(en.y>240){hp--;if(hp<=0){sc=0;hp=3;}return false;}return true;});document.getElementById("sc").textContent=sc;document.getElementById("hp").textContent=hp;ctx.fillStyle="#090d16";ctx.fillRect(0,0,320,250);ctx.fillStyle="#38bdf8";ctx.beginPath();ctx.moveTo(px,215);ctx.lineTo(px-12,238);ctx.lineTo(px+12,238);ctx.fill();ctx.fillStyle="#facc15";bullets.forEach(b=>ctx.fillRect(b.x-2,b.y,4,10));ctx.fillStyle="#f43f5e";enemies.forEach(en=>{ctx.beginPath();ctx.arc(en.x,en.y,10,0,Math.PI*2);ctx.fill();});},30);<\/script></body></html>`
-      },
-      caro: {
-        title: "Game Cờ Caro Đấu AI (3x3 / 5x5)",
-        html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#0f172a;color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}.grid{display:grid;grid-template-columns:repeat(3,72px);gap:8px;margin:12px 0}.cell{width:72px;height:72px;background:#1e293b;border:1px solid #334155;border-radius:10px;font-size:28px;font-weight:bold;display:flex;align-items:center;justify-content:center;cursor:pointer}button{background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:8px;cursor:pointer}</style></head><body><div id="msg" style="font-size:14px;font-weight:bold">Lượt Chủ tịch (X)</div><div class="grid" id="g"></div><button onclick="init()">Chơi lại</button><script>let b=[],over=false;function init(){b=Array(9).fill("");over=false;document.getElementById("msg").textContent="Lượt Chủ tịch (X)";render();}function win(p){return[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]].some(c=>c.every(i=>b[i]===p));}function play(i){if(b[i]||over)return;b[i]="X";if(win("X")){over=true;document.getElementById("msg").textContent="Chủ tịch thắng!";render();return;}const emp=b.map((v,idx)=>v===""?idx:-1).filter(v=>v>=0);if(!emp.length){over=true;document.getElementById("msg").textContent="Hòa!";render();return;}const ai=emp[Math.floor(Math.random()*emp.length)];b[ai]="O";if(win("O")){over=true;document.getElementById("msg").textContent="AI thắng!";}render();}function render(){const g=document.getElementById("g");g.innerHTML="";b.forEach((v,i)=>{const d=document.createElement("div");d.className="cell";d.style.color=v==="X"?"#38bdf8":"#f43f5e";d.textContent=v;d.onclick=()=>play(i);g.appendChild(d);});}init();<\/script></body></html>`
-      },
-      snake: {
-        title: "Game Rắn Săn Dữ Liệu",
-        html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#0f172a;color:#fff;text-align:center;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh}canvas{background:#020617;border:1px solid #334155;border-radius:8px}.btns{display:flex;gap:8px;margin-top:8px}button{background:#1e293b;color:#fff;border:1px solid #334155;padding:6px 12px;border-radius:6px}</style></head><body><div style="margin-bottom:6px;font-size:13px">Điểm: <b id="sc">0</b></div><canvas id="c" width="280" height="220"></canvas><div class="btns"><button onclick="dir(-20,0)">◀</button><button onclick="dir(0,-20)">▲</button><button onclick="dir(0,20)">▼</button><button onclick="dir(20,0)">▶</button></div><script>const c=document.getElementById("c"),ctx=c.getContext("2d"),sz=20;let snake=[{x:60,y:60}],dx=sz,dy=0,food={x:140,y:100},score=0;function dir(x,y){if((x&&dx===0)||(y&&dy===0)){dx=x;dy=y;}}document.onkeydown=e=>{if(e.key==="ArrowUp")dir(0,-sz);if(e.key==="ArrowDown")dir(0,sz);if(e.key==="ArrowLeft")dir(-sz,0);if(e.key==="ArrowRight")dir(sz,0);};setInterval(()=>{const h={x:(snake[0].x+dx+280)%280,y:(snake[0].y+dy+220)%220};if(snake.some(s=>s.x===h.x&&s.y===h.y)){snake=[{x:60,y:60}];score=0;}snake.unshift(h);if(h.x===food.x&&h.y===food.y){score+=10;food={x:Math.floor(Math.random()*14)*sz,y:Math.floor(Math.random()*11)*sz};}else snake.pop();document.getElementById("sc").textContent=score;ctx.fillStyle="#020617";ctx.fillRect(0,0,280,220);ctx.fillStyle="#22d3ee";snake.forEach(s=>ctx.fillRect(s.x,s.y,sz-2,sz-2));ctx.fillStyle="#10b981";ctx.fillRect(food.x,food.y,sz-2,sz-2);},130);<\/script></body></html>`
-      }
-    };
-
+    // Cập nhật huy hiệu trạng thái API trên thanh tiêu đề
     function updateApiBadge() {
       const badge = document.getElementById("aiModeBadge");
       const count = apiKeys.openrouter ? 4 : [apiKeys.claude, apiKeys.openai, apiKeys.gemini, apiKeys.deepseek].filter(Boolean).length;
       if (count > 0) {
         badge.textContent = apiKeys.openrouter ? "AI Thật (4/4)" : (count === 1 && apiKeys.gemini ? "AI Thật: Gemini" : `AI Thật (${count}/4)`);
-        badge.className = "text-[10px] sm:text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 sm:px-2 py-0.5 rounded-full font-medium shrink-0";
+        badge.className = "text-[10px] sm:text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full font-medium shrink-0";
       } else {
         badge.textContent = "4/4 AI";
-        badge.className = "text-[10px] sm:text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 sm:px-2 py-0.5 rounded-full font-medium shrink-0";
+        badge.className = "text-[10px] sm:text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-medium shrink-0";
       }
     }
 
+    function createGlassWall(w, h, d, x, y, z, accent) {
+      const g = new THREE.Group();
+      const pane = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.16, roughness: 0.1, metalness: 0.6 })
+      );
+      pane.position.set(x, y, z); g.add(pane);
+      const top = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.04, 0.08, d + 0.04),
+        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 })
+      );
+      top.position.set(x, y + h / 2, z); g.add(top);
+      if (accent) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d + 0.02), new THREE.MeshBasicMaterial({ color: accent }));
+        bar.position.set(x, 0.04, z); g.add(bar);
+      }
+      return g;
+    }
+
+    // Khởi tạo toàn bộ không gian Văn phòng AI 3D
     function initOffice() {
-      const container = document.getElementById("officeCanvas");
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
+      const c = document.getElementById("officeCanvas");
+      const w = c.clientWidth || window.innerWidth;
+      const h = c.clientHeight || window.innerHeight;
 
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x090d16);
@@ -359,237 +301,108 @@
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      container.innerHTML = "";
-      container.appendChild(renderer.domElement);
+      c.innerHTML = "";
+      c.appendChild(renderer.domElement);
 
       raycaster = new THREE.Raycaster();
       pointer = new THREE.Vector2();
 
-      const ambient = new THREE.AmbientLight(0xdbeafe, 0.6);
-      scene.add(ambient);
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.65));
+      const dl = new THREE.DirectionalLight(0xffffff, 0.85); dl.position.set(10, 18, 12); scene.add(dl);
+      const gl = new THREE.PointLight(0x3b82f6, 1.1, 24); gl.position.set(0, 6, 0); scene.add(gl);
 
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
-      dirLight.position.set(10, 18, 12);
-      dirLight.castShadow = true;
-      scene.add(dirLight);
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(19, 0.35, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.75 }));
+      floor.position.y = -0.18; scene.add(floor);
+      const grid = new THREE.GridHelper(19, 19, 0x1e293b, 0x1e293b); grid.position.y = 0.01; scene.add(grid);
+      const corr = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.03, 14.5), new THREE.MeshStandardMaterial({ color: 0x1e293b })); corr.position.set(0, 0.015, 0.3); scene.add(corr);
 
-      const centerGlow = new THREE.PointLight(0x3b82f6, 1.1, 24);
-      centerGlow.position.set(0, 6, 0);
-      scene.add(centerGlow);
+      const wm = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+      [[19, 2.8, 0.2, 0, 1.4, -7.9], [0.2, 2.8, 16, -9.4, 1.4, 0], [0.2, 2.8, 16, 9.4, 1.4, 0]].forEach(([bw, bh, bd, bx, by, bz]) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), wm); m.position.set(bx, by, bz); scene.add(m);
+      });
 
-      const floor = new THREE.Mesh(
-        new THREE.BoxGeometry(19, 0.35, 16),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.75, metalness: 0.2 })
-      );
-      floor.position.y = -0.18;
-      floor.receiveShadow = true;
-      scene.add(floor);
+      // Phòng Chủ tịch (VIP)
+      const cg = new THREE.Group(); cg.position.set(0, 0, -5.6);
+      const cc = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 4.0), new THREE.MeshStandardMaterial({ color: 0x1e3a8a })); cc.position.y = 0.02; cg.add(cc);
+      cg.add(createGlassWall(0.1, 2.4, 4.0, -2.8, 1.2, 0, 0x3b82f6));
+      cg.add(createGlassWall(0.1, 2.4, 4.0, 2.8, 1.2, 0, 0x3b82f6));
+      cg.add(createGlassWall(1.9, 2.4, 0.1, -1.85, 1.2, 2.0, 0x3b82f6));
+      cg.add(createGlassWall(1.9, 2.4, 0.1, 1.85, 1.2, 2.0, 0x3b82f6));
+      const cd = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.14, 1.2), new THREE.MeshStandardMaterial({ color: 0x0f172a })); cd.position.set(0, 0.85, -0.3); cg.add(cd);
+      const trim = new THREE.Mesh(new THREE.BoxGeometry(2.82, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0x60a5fa })); trim.position.set(0, 0.88, 0.3); cg.add(trim);
+      const cm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 0.06), new THREE.MeshStandardMaterial({ color: 0x020617, emissive: 0x2563eb, emissiveIntensity: 0.55 })); cm.position.set(0, 1.3, -0.45); cg.add(cm);
+      scene.add(cg);
 
-      const grid = new THREE.GridHelper(19, 19, 0x1e293b, 0x1e293b);
-      grid.position.y = 0.01;
-      scene.add(grid);
+      // 4 Phòng ban AI
+      AGENTS.forEach(a => {
+        const g = new THREE.Group(); g.position.set(a.pos.x, 0, a.pos.z); g.userData = { agentId: a.id };
+        const carpet = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.04, 4.5), new THREE.MeshStandardMaterial({ color: a.carpetColor })); carpet.position.y = 0.02; g.add(carpet);
+        g.add(createGlassWall(6.2, 2.2, 0.1, 0, 1.1, -2.4, a.color));
+        g.add(createGlassWall(6.2, 2.2, 0.1, 0, 1.1, 2.4, a.color));
+        const dx = a.doorSide === "right" ? 3.1 : -3.1;
+        g.add(createGlassWall(0.1, 2.2, 1.5, dx, 1.1, -1.65, a.color));
+        g.add(createGlassWall(0.1, 2.2, 1.5, dx, 1.1, 1.65, a.color));
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.12, 1.1), new THREE.MeshStandardMaterial({ color: 0x1e293b })); desk.position.y = 0.78; g.add(desk);
+        const sm = new THREE.MeshStandardMaterial({ color: 0x020617, emissive: a.color, emissiveIntensity: 0.25 });
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.65, 0.05), sm); mon.position.set(0, 1.22, -0.25); g.add(mon); a.screenMat = sm;
+        const ring = new THREE.Mesh(new THREE.RingGeometry(1.3, 1.45, 32), new THREE.MeshBasicMaterial({ color: a.color, side: THREE.DoubleSide, transparent: true, opacity: 0.25 }));
+        ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; g.add(ring); a.ringMesh = ring;
+        const bot = new THREE.Group(); bot.position.set(0, 0.62, 0.55);
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.65, 12), new THREE.MeshStandardMaterial({ color: 0x334155 })); torso.position.y = 0.35; bot.add(torso);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.38, 0.4), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })); head.position.y = 0.88; bot.add(head); a.headMesh = head;
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: a.color })); visor.position.set(0, 0.88, -0.19); bot.add(visor);
+        g.add(bot); a.meshGroup = g; scene.add(g);
+      });
 
-      const corridor = new THREE.Mesh(
-        new THREE.BoxGeometry(3.2, 0.03, 14.5),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
-      );
-      corridor.position.set(0, 0.015, 0.3);
-      scene.add(corridor);
-
-      buildPerimeterWalls();
-      buildChairmanRoom();
-      AGENTS.forEach(agent => buildDepartmentRoom(agent));
-
+      // Tương tác kéo xoay / zoom / click chọn phòng
       const dom = renderer.domElement;
       let downPos = { x: 0, y: 0 };
-      dom.addEventListener("pointerdown", (e) => {
-        isDragging = true;
-        prevPtr = { x: e.clientX, y: e.clientY };
-        downPos = { x: e.clientX, y: e.clientY };
-      });
-      window.addEventListener("pointermove", (e) => {
+      dom.addEventListener("pointerdown", e => { isDragging = true; prevPtr = downPos = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener("pointermove", e => {
         if (!isDragging) return;
-        const dx = e.clientX - prevPtr.x;
-        const dy = e.clientY - prevPtr.y;
-        camTheta -= dx * 0.007;
-        camPhi = Math.max(0.32, Math.min(1.42, camPhi - dy * 0.007));
+        camTheta -= (e.clientX - prevPtr.x) * 0.007;
+        camPhi = Math.max(0.32, Math.min(1.42, camPhi - (e.clientY - prevPtr.y) * 0.007));
         prevPtr = { x: e.clientX, y: e.clientY };
       });
-      window.addEventListener("pointerup", (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
-        if (dist < 6) handleCanvasClick(e);
+      window.addEventListener("pointerup", e => {
+        if (!isDragging) return; isDragging = false;
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 6) {
+          const r = dom.getBoundingClientRect();
+          pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+          pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(AGENTS.map(a => a.meshGroup), true);
+          if (hits.length) {
+            let o = hits[0].object;
+            while (o && !o.userData.agentId) o = o.parent;
+            if (o) selectAgent(o.userData.agentId);
+          }
+        }
       });
-      dom.addEventListener("wheel", (e) => {
+      dom.addEventListener("wheel", e => {
         e.preventDefault();
         desiredRadius = Math.max(8, Math.min(32, desiredRadius + e.deltaY * 0.012));
       }, { passive: false });
     }
 
-    function buildPerimeterWalls() {
-      const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6, metalness: 0.3 });
-      const back = new THREE.Mesh(new THREE.BoxGeometry(19, 2.8, 0.2), wallMat);
-      back.position.set(0, 1.4, -7.9);
-      scene.add(back);
-      const left = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.8, 16), wallMat);
-      left.position.set(-9.4, 1.4, 0);
-      scene.add(left);
-      const right = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.8, 16), wallMat);
-      right.position.set(9.4, 1.4, 0);
-      scene.add(right);
-    }
-
-    function createGlassWall(w, h, d, x, y, z, accentColor) {
-      const grp = new THREE.Group();
-      const pane = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.16, roughness: 0.1, metalness: 0.6 })
-      );
-      pane.position.set(x, y, z);
-      grp.add(pane);
-
-      const topBar = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 0.04, 0.08, d + 0.04),
-        new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7 })
-      );
-      topBar.position.set(x, y + h / 2, z);
-      grp.add(topBar);
-
-      if (accentColor) {
-        const glowBar = new THREE.Mesh(
-          new THREE.BoxGeometry(w, 0.05, d + 0.02),
-          new THREE.MeshBasicMaterial({ color: accentColor })
-        );
-        glowBar.position.set(x, 0.04, z);
-        grp.add(glowBar);
-      }
-      return grp;
-    }
-
-    function buildChairmanRoom() {
-      const grp = new THREE.Group();
-      grp.position.set(0, 0, -5.6);
-      const carpet = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.04, 4.0), new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.85 }));
-      carpet.position.y = 0.02;
-      grp.add(carpet);
-
-      grp.add(createGlassWall(0.1, 2.4, 4.0, -2.8, 1.2, 0, 0x3b82f6));
-      grp.add(createGlassWall(0.1, 2.4, 4.0, 2.8, 1.2, 0, 0x3b82f6));
-      grp.add(createGlassWall(1.9, 2.4, 0.1, -1.85, 1.2, 2.0, 0x3b82f6));
-      grp.add(createGlassWall(1.9, 2.4, 0.1, 1.85, 1.2, 2.0, 0x3b82f6));
-
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.14, 1.2), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.6 }));
-      desk.position.set(0, 0.85, -0.3);
-      grp.add(desk);
-
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(2.82, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0x60a5fa }));
-      trim.position.set(0, 0.88, 0.3);
-      grp.add(trim);
-
-      const chair = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.25, 0.65), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
-      chair.position.set(0, 0.72, -1.15);
-      grp.add(chair);
-
-      const mon = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 0.06), new THREE.MeshStandardMaterial({ color: 0x020617, emissive: 0x2563eb, emissiveIntensity: 0.55 }));
-      mon.position.set(0, 1.3, -0.45);
-      grp.add(mon);
-
-      scene.add(grp);
-    }
-
-    function buildDepartmentRoom(agent) {
-      const grp = new THREE.Group();
-      grp.position.set(agent.pos.x, 0, agent.pos.z);
-      grp.userData = { agentId: agent.id };
-
-      const roomW = 6.2, roomD = 4.8;
-      const carpet = new THREE.Mesh(new THREE.BoxGeometry(roomW - 0.3, 0.04, roomD - 0.3), new THREE.MeshStandardMaterial({ color: agent.carpetColor, roughness: 0.9 }));
-      carpet.position.y = 0.02;
-      grp.add(carpet);
-
-      grp.add(createGlassWall(roomW, 2.2, 0.1, 0, 1.1, -roomD / 2, agent.color));
-      grp.add(createGlassWall(roomW, 2.2, 0.1, 0, 1.1, roomD / 2, agent.color));
-      const doorX = agent.doorSide === "right" ? roomW / 2 : -roomW / 2;
-      grp.add(createGlassWall(0.1, 2.2, 1.5, doorX, 1.1, -1.65, agent.color));
-      grp.add(createGlassWall(0.1, 2.2, 1.5, doorX, 1.1, 1.65, agent.color));
-
-      const desk = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.12, 1.1), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.4 }));
-      desk.position.y = 0.78;
-      grp.add(desk);
-
-      const legMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
-      [[-1.0, -0.45], [1.0, -0.45], [-1.0, 0.45], [1.0, 0.45]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.78, 8), legMat);
-        leg.position.set(lx, 0.39, lz);
-        grp.add(leg);
-      });
-
-      const screenMat = new THREE.MeshStandardMaterial({ color: 0x020617, emissive: agent.color, emissiveIntensity: 0.25 });
-      const monitor = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.65, 0.05), screenMat);
-      monitor.position.set(0, 1.22, -0.25);
-      grp.add(monitor);
-      agent.screenMat = screenMat;
-
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(1.3, 1.45, 32),
-        new THREE.MeshBasicMaterial({ color: agent.color, side: THREE.DoubleSide, transparent: true, opacity: 0.25 })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.05;
-      grp.add(ring);
-      agent.ringMesh = ring;
-
-      const bot = new THREE.Group();
-      bot.position.set(0, 0.62, 0.55);
-      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.65, 12), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6 }));
-      torso.position.y = 0.35;
-      bot.add(torso);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.38, 0.4), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-      head.position.y = 0.88;
-      bot.add(head);
-      agent.headMesh = head;
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: agent.color }));
-      visor.position.set(0, 0.88, -0.19);
-      bot.add(visor);
-
-      grp.add(bot);
-      agent.meshGroup = grp;
-      scene.add(grp);
-    }
-
-    function spawnDataPacket(fromAgent) {
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: fromAgent.color }));
-      mesh.position.set(fromAgent.pos.x, 1.4, fromAgent.pos.z);
-      scene.add(mesh);
-      dataPackets.push({ mesh, t: 0, start: new THREE.Vector3(fromAgent.pos.x, 1.4, fromAgent.pos.z), end: new THREE.Vector3(0, 1.5, -5.6) });
-    }
-
-    function handleCanvasClick(e) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointer, camera);
-      const hits = raycaster.intersectObjects(AGENTS.map(a => a.meshGroup), true);
-      if (hits.length > 0) {
-        let obj = hits[0].object;
-        while (obj && !obj.userData.agentId) obj = obj.parent;
-        if (obj && obj.userData.agentId) selectAgent(obj.userData.agentId);
-      }
-    }
-
-    function selectAgent(agentId) {
-      selectedAgentId = agentId;
-      document.getElementById("targetAgentSelect").value = agentId;
-      const agent = AGENTS.find(a => a.id === agentId);
-      if (agent) {
-        desiredLookAt.set(agent.pos.x, 0.9, agent.pos.z);
+    function selectAgent(id) {
+      selectedAgentId = id;
+      document.getElementById("targetAgentSelect").value = id;
+      const a = AGENTS.find(x => x.id === id);
+      if (a) {
+        desiredLookAt.set(a.pos.x, 0.9, a.pos.z);
         desiredRadius = window.innerWidth < 640 ? 13.5 : 11.5;
-        addFeed(`<strong>[Phòng ban]</strong> Camera đã di chuyển tới <strong>${agent.dept} (${agent.name})</strong>.`);
+        addFeed(`<strong>[Phòng ban]</strong> Camera đã di chuyển tới <strong>${a.dept} (${a.name})</strong>.`);
       }
       if (window.innerWidth < 768) document.getElementById("rosterPanel").classList.add("hidden");
       renderRoster();
+    }
+
+    function spawnDataPacket(a) {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: a.color }));
+      mesh.position.set(a.pos.x, 1.4, a.pos.z);
+      scene.add(mesh);
+      dataPackets.push({ mesh, t: 0, start: new THREE.Vector3(a.pos.x, 1.4, a.pos.z), end: new THREE.Vector3(0, 1.5, -5.6) });
     }
 
     function updateCameraPosition() {
@@ -605,31 +418,23 @@
       const layer = document.getElementById("labelsLayer");
       const w = window.innerWidth, h = window.innerHeight;
       if (layer.children.length !== AGENTS.length + 1) {
-        layer.innerHTML = `<div id="label-chairman" class="agent-tag glass px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-center shadow-lg border border-blue-500/40 cursor-pointer"><div class="text-[10px] sm:text-[11px] font-bold text-amber-300">Phòng Chủ tịch (VIP)</div></div>` +
-          AGENTS.map(a => `<div id="label-${a.id}" class="agent-tag glass px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-center shadow-lg cursor-pointer" data-agent="${a.id}"><div class="text-[10px] sm:text-[11px] font-bold text-white flex items-center justify-center gap-1"><span>${a.dept}</span><span class="text-[9px] px-1 rounded-full border ${a.badgeClass}">${a.name}</span></div><div id="label-status-${a.id}" class="text-[9px] sm:text-[10px] text-slate-300 truncate max-w-[130px]">${a.status}</div></div>`).join("");
-
-        document.getElementById("label-chairman").addEventListener("click", () => {
-          selectedAgentId = null; desiredLookAt.set(0, 1.0, -5.6); desiredRadius = 11.5; renderRoster();
-        });
-        layer.querySelectorAll("[data-agent]").forEach(el => {
-          el.addEventListener("click", () => selectAgent(el.getAttribute("data-agent")));
-        });
+        layer.innerHTML = `<div id="label-chairman" class="agent-tag glass px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-bold text-amber-300 border border-blue-500/40 cursor-pointer">Phòng Chủ tịch (VIP)</div>` +
+          AGENTS.map(a => `<div id="label-${a.id}" data-agent="${a.id}" class="agent-tag glass px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-center cursor-pointer"><div class="text-[10px] sm:text-[11px] font-bold text-white flex items-center gap-1"><span>${a.dept}</span><span class="text-[9px] px-1 rounded-full border ${a.badgeClass}">${a.name}</span></div><div id="label-status-${a.id}" class="text-[9px] sm:text-[10px] text-slate-300">${a.status}</div></div>`).join("");
+        document.getElementById("label-chairman").onclick = () => { selectedAgentId = null; desiredLookAt.set(0, 1, -5.6); desiredRadius = 11.5; renderRoster(); };
+        layer.querySelectorAll("[data-agent]").forEach(el => el.onclick = () => selectAgent(el.getAttribute("data-agent")));
       }
-
-      const cEl = document.getElementById("label-chairman");
       const cPos = new THREE.Vector3(0, 2.35, -5.6).project(camera);
+      const cEl = document.getElementById("label-chairman");
       cEl.style.opacity = cPos.z > 1 ? "0" : "1";
       cEl.style.left = `${(cPos.x * 0.5 + 0.5) * w}px`;
-      cEl.style.top = `${(-(cPos.y * 0.5) + 0.5) * h}px`;
-
+      cEl.style.top = `${(-cPos.y * 0.5 + 0.5) * h}px`;
       AGENTS.forEach(a => {
         const el = document.getElementById(`label-${a.id}`);
-        if (!el) return;
-        document.getElementById(`label-status-${a.id}`).textContent = a.working ? `${a.status} (${a.progress}%)` : a.status;
         const pos = new THREE.Vector3(a.pos.x, 2.35, a.pos.z).project(camera);
+        document.getElementById(`label-status-${a.id}`).textContent = a.working ? `${a.status} (${a.progress}%)` : a.status;
         el.style.opacity = pos.z > 1 ? "0" : "1";
         el.style.left = `${(pos.x * 0.5 + 0.5) * w}px`;
-        el.style.top = `${(-(pos.y * 0.5) + 0.5) * h}px`;
+        el.style.top = `${(-pos.y * 0.5 + 0.5) * h}px`;
       });
     }
 
@@ -637,7 +442,7 @@
       const list = document.getElementById("rosterList");
       list.innerHTML = AGENTS.map(a => `
         <div data-agent="${a.id}" class="roster-card p-2.5 rounded-xl border ${selectedAgentId === a.id ? "border-blue-500 bg-blue-500/15" : "border-slate-700/70 bg-slate-900/60"} hover:bg-slate-800/80 transition cursor-pointer space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex justify-between items-center gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="text-xs font-bold text-white truncate">${a.dept}</span>
               <span class="text-[10px] px-1.5 py-0.5 rounded-full border shrink-0 ${a.badgeClass}">${a.name}</span>
@@ -648,17 +453,15 @@
           <div class="w-full bg-slate-800 rounded-full h-1.5"><div class="bg-blue-500 h-1.5 rounded-full transition-all" style="width:${a.progress}%"></div></div>
         </div>
       `).join("");
-      list.querySelectorAll(".roster-card").forEach(card => {
-        card.addEventListener("click", () => selectAgent(card.getAttribute("data-agent")));
-      });
+      list.querySelectorAll(".roster-card").forEach(c => c.onclick = () => selectAgent(c.getAttribute("data-agent")));
     }
 
     function addFeed(html) {
-      const feed = document.getElementById("officeFeed");
-      const div = document.createElement("div");
-      div.innerHTML = html;
-      feed.prepend(div);
-      while (feed.children.length > 25) feed.removeChild(feed.lastChild);
+      const f = document.getElementById("officeFeed");
+      const d = document.createElement("div");
+      d.innerHTML = html;
+      f.prepend(d);
+      while (f.children.length > 20) f.removeChild(f.lastChild);
     }
 
     function openDeliverable(idx) {
@@ -677,66 +480,53 @@
     function pickBestAgent(targetId, cmd) {
       if (targetId !== "ALL") return AGENTS.find(a => a.id === targetId) || AGENTS[1];
       const l = cmd.toLowerCase();
-      if (l.includes("game") || l.includes("code") || l.includes("app") || l.includes("web") || l.includes("tool")) return AGENTS[1];
-      if (l.includes("bán") || l.includes("sale") || l.includes("khách") || l.includes("deal")) return AGENTS[0];
-      if (l.includes("marketing") || l.includes("tiktok") || l.includes("quảng cáo") || l.includes("content")) return AGENTS[2];
-      if (l.includes("tiền") || l.includes("tài chính") || l.includes("ngân sách") || l.includes("báo cáo")) return AGENTS[3];
+      if (l.includes("game") || l.includes("code") || l.includes("app") || l.includes("web")) return AGENTS[1];
+      if (l.includes("bán") || l.includes("sale") || l.includes("khách")) return AGENTS[0];
+      if (l.includes("marketing") || l.includes("tiktok") || l.includes("content")) return AGENTS[2];
+      if (l.includes("tiền") || l.includes("tài chính") || l.includes("ngân sách")) return AGENTS[3];
       return AGENTS[1];
     }
 
-    function buildOfflineDeliverable(agent, cmd) {
-      const l = cmd.toLowerCase();
-      if (l.includes("bắn") || l.includes("máy bay") || l.includes("phi thuyền") || l.includes("shooter")) return TEMPLATES.shooter;
-      if (l.includes("caro") || l.includes("cờ")) return TEMPLATES.caro;
-      if (l.includes("rắn") || l.includes("snake")) return TEMPLATES.snake;
-      if (l.includes("game") || l.includes("trò chơi")) {
-        return {
-          title: `Cần gắn API Key để tạo: ${cmd}`,
-          html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;line-height:1.6}h2{color:#fbbf24;margin-top:0;font-size:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;font-size:13px;margin-top:10px}.tag{display:inline-block;background:#f59e0b;color:#020617;font-weight:bold;font-size:11px;padding:2px 8px;border-radius:99px;margin-bottom:8px}</style></head><body><span class="tag">Chưa bật AI Thật</span><h2>Không thể tự tạo "${cmd}" ở chế độ offline</h2><div class="card">Lúc này chưa có API Key.<br><br><strong>Cách khắc phục:</strong><br>1. Bấm biểu tượng <strong>ngôi sao ✨</strong> ở góc trên.<br>2. Dán <strong>Gemini API Key</strong> hoặc <strong>OpenRouter Key</strong> vào.<br>3. Bấm <strong>Lưu &amp; Kích hoạt</strong> rồi gửi lại lệnh!</div></body></html>`
-        };
-      }
-      const bodyHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:18px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;line-height:1.55}h2{color:#38bdf8;margin-top:0;font-size:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-top:10px;font-size:13px}.tag{display:inline-block;background:#0284c7;color:#fff;font-size:11px;padding:2px 8px;border-radius:99px;margin-bottom:8px}</style></head><body><span class="tag">${agent.dept} · ${agent.name}</span><h2>Kết quả thực thi: ${cmd}</h2><div class="card"><strong>1. Tóm tắt phương án:</strong><br>Đã phân tích yêu cầu của Chủ tịch và thiết lập quy trình triển khai nhanh cho "${cmd}".</div><div class="card"><strong>2. Hành động đề xuất:</strong><br>- Phân bổ nguồn lực ưu tiên từ ${agent.dept}.<br>- Đo lường KPI hoàn thành trong 48 giờ tới.<br><br><em>Mẹo: Gắn Gemini API Key ở nút "AI Thật (API)" góc trên để AI tự viết nội dung &amp; code tùy biến 100% cho mọi lệnh!</em></div></body></html>`;
-      return { title: `${agent.dept}: ${cmd}`, html: bodyHtml };
-    }
+    const cleanHtml = raw => raw.replace(/^```html\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "").trim();
 
-    function cleanHtmlOutput(raw) {
-      return raw.replace(/^```html\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "").trim();
-    }
-
+    // Gọi API trực tiếp tới từng nhà cung cấp
     async function callProviderAPI(provider, prompt) {
       if (provider === "gemini" && apiKeys.gemini) {
+        // Hỗ trợ cả khóa định dạng mới AQ. lẫn AIza...
         const cleanKey = apiKeys.gemini.trim().replace(/^['"]|['"]$/g, "");
-        const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
-        let lastErr = "";
+        // Bỏ hoàn toàn gemini-1.5-flash (nguyên nhân gây lỗi HTTP 405)
+        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        const allErrs = [];
+
         for (const m of models) {
           try {
-            const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){m}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+            // Chỉ truyền API key qua query param ?key= (không gửi trùng header x-goog-api-key)
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`;
             const res = await fetch(url, {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-goog-api-key": cleanKey
-              },
+              headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }]
               })
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-              lastErr = `[${m}] HTTP ${res.status}: ${data?.error?.message || "Lỗi không xác định"}`;
+              allErrs.push(`[${m}] HTTP ${res.status}: ${data?.error?.message || "Lỗi không xác định"}`);
               continue;
             }
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
             if (txt) return txt;
-            lastErr = `[${m}] Google trả về phản hồi rỗng.`;
+            allErrs.push(`[${m}] Google trả về phản hồi rỗng.`);
           } catch (e) {
-            lastErr = `[${m}] ${e.message || "Lỗi kết nối mạng / CORS"}`;
+            allErrs.push(`[${m}] ${e.message || "Lỗi kết nối mạng / CORS"}`);
           }
         }
-        throw new Error(`Gemini lỗi -> ${lastErr}`);
+        // Gom toàn bộ lỗi thật của tất cả model Gemini
+        throw new Error(allErrs.join(" | "));
       }
+
       if (provider === "openai" && apiKeys.openai) {
-        const res = await fetch("[https://api.openai.com/v1/chat/completions](https://api.openai.com/v1/chat/completions)", {
+        const res = await fetch("https://api.openai.com/v1/chat/completions", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKeys.openai}` },
           body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
@@ -745,8 +535,9 @@
         if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}: ${data?.error?.message || "Lỗi"}`);
         return data?.choices?.[0]?.message?.content || "";
       }
+
       if (provider === "deepseek" && apiKeys.deepseek) {
-        const res = await fetch("[https://api.deepseek.com/chat/completions](https://api.deepseek.com/chat/completions)", {
+        const res = await fetch("https://api.deepseek.com/chat/completions", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKeys.deepseek}` },
           body: JSON.stringify({ model: "deepseek-chat", messages: [{ role: "user", content: prompt }] })
@@ -755,8 +546,9 @@
         if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}: ${data?.error?.message || "Lỗi"}`);
         return data?.choices?.[0]?.message?.content || "";
       }
+
       if (provider === "claude" && apiKeys.claude) {
-        const res = await fetch("[https://api.anthropic.com/v1/messages](https://api.anthropic.com/v1/messages)", {
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -770,11 +562,12 @@
         if (!res.ok) throw new Error(`Claude HTTP ${res.status}: ${data?.error?.message || "Lỗi"}`);
         return data?.content?.[0]?.text || "";
       }
+
       throw new Error("Thiếu key cho " + provider);
     }
 
     async function callOpenRouter(modelId, prompt) {
-      const res = await fetch("[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)", {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -788,49 +581,45 @@
     }
 
     async function executeRealAI(agent, cmd) {
-      const prompt = `Bạn là ${agent.name}, nhân viên phụ trách ${agent.dept} của một công ty. Chủ tịch vừa giao lệnh: "${cmd}". Hãy thực hiện lệnh này ngay! Trả về MỘT khối code HTML hoàn chỉnh (tự chứa CSS/JS, chạy được ngay trong iframe, giao diện tối hiện đại) để giải quyết đúng yêu cầu (nếu là game hãy code game chơi được ngay; nếu là báo cáo/kịch bản/kế hoạch/câu hỏi hãy trình bày thành trang HTML đẹp mắt). Chỉ trả về code HTML, không giải thích thừa.`;
+      const prompt = `Bạn là ${agent.name} (${agent.dept}). Chủ tịch vừa giao lệnh: "${cmd}". Trả về MỘT khối code HTML hoàn chỉnh (tự chứa CSS/JS, giao diện tối hiện đại, chạy được ngay trong iframe). Nếu là game hãy code game chơi được ngay; nếu là báo cáo/câu hỏi hãy trình bày thành trang HTML đẹp mắt. Chỉ trả về code HTML, không giải thích thừa.`;
 
       if (apiKeys.openrouter) {
-        const orModels = {
-          sales: "openai/gpt-4o-mini",
-          tech: "anthropic/claude-3.5-sonnet",
-          mkt: "google/gemini-2.5-flash",
-          fin: "deepseek/deepseek-chat"
-        };
-        const chosen = orModels[agent.id] || "google/gemini-2.5-flash";
+        const map = { sales: "openai/gpt-4o-mini", tech: "anthropic/claude-3.5-sonnet", mkt: "google/gemini-2.5-flash", fin: "deepseek/deepseek-chat" };
         let raw = "";
         try {
-          raw = cleanHtmlOutput(await callOpenRouter(chosen, prompt));
+          raw = cleanHtml(await callOpenRouter(map[agent.id] || "google/gemini-2.5-flash", prompt));
         } catch (e) {
-          raw = cleanHtmlOutput(await callOpenRouter("openrouter/free", prompt));
+          raw = cleanHtml(await callOpenRouter("openrouter/free", prompt));
         }
         if (raw) {
-          const finalHtml = raw.includes("<") ? raw : `<!DOCTYPE html><html><body style="margin:0;padding:18px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;white-space:pre-wrap">${raw}</body></html>`;
-          return { title: `${agent.name} (${agent.dept}): ${cmd}`, html: finalHtml };
+          return {
+            title: `${agent.name} (${agent.dept}): ${cmd}`,
+            html: raw.includes("<") ? raw : `<!DOCTYPE html><html><body style="margin:0;padding:18px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;white-space:pre-wrap">${raw}</body></html>`
+          };
         }
       }
 
-      const mapOrder = {
+      const order = {
         sales: ["openai", "gemini", "claude", "deepseek"],
         tech: ["claude", "gemini", "openai", "deepseek"],
         mkt: ["gemini", "openai", "claude", "deepseek"],
         fin: ["deepseek", "gemini", "openai", "claude"]
       };
-      const candidates = (mapOrder[agent.id] || ["gemini", "openai", "claude", "deepseek"]).filter(k => apiKeys[k]);
-      const errors = [];
-
-      for (const p of candidates) {
+      const errs = [];
+      for (const p of (order[agent.id] || ["gemini", "openai", "claude", "deepseek"]).filter(k => apiKeys[k])) {
         try {
-          const raw = cleanHtmlOutput(await callProviderAPI(p, prompt));
+          const raw = cleanHtml(await callProviderAPI(p, prompt));
           if (raw) {
-            const finalHtml = raw.includes("<") ? raw : `<!DOCTYPE html><html><body style="margin:0;padding:18px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;white-space:pre-wrap">${raw}</body></html>`;
-            return { title: `${agent.name} (${agent.dept}): ${cmd}`, html: finalHtml };
+            return {
+              title: `${agent.name} (${agent.dept}): ${cmd}`,
+              html: raw.includes("<") ? raw : `<!DOCTYPE html><html><body style="margin:0;padding:18px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;white-space:pre-wrap">${raw}</body></html>`
+            };
           }
         } catch (e) {
-          errors.push(e.message || `${p} lỗi`);
+          errs.push(e.message || `${p} lỗi`);
         }
       }
-      throw new Error(errors.join(" | ") || "Không gọi được API nào");
+      throw new Error(errs.join(" | ") || "Không gọi được API nào");
     }
 
     async function issueOrder(targetId, cmdText) {
@@ -844,26 +633,29 @@
       agent.working = true;
       agent.status = "Đang làm";
       agent.task = text;
-      agent.progress = 35;
+      agent.progress = 40;
       if (agent.screenMat) agent.screenMat.emissiveIntensity = 0.95;
       spawnDataPacket(agent);
       renderRoster();
 
-      let result = null;
+      let result;
       if (hasAnyApiKey()) {
         try {
           result = await executeRealAI(agent, text);
         } catch (err) {
-          const msg = err?.message || "Kiểm tra lại Key/mạng";
+          const msg = err?.message || "Lỗi kết nối API";
           addFeed(`<span class="text-rose-400"><strong>[Lỗi API thật]:</strong> ${msg}</span>`);
+          // Hiển thị thẳng toàn bộ thông báo lỗi thật từ Google lên modal kết quả
           result = {
             title: `Lỗi kết nối API: ${agent.name}`,
-            html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fb7185;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:13px;word-break:break-word;color:#fda4af}</style></head><body><h2>❌ Gọi AI Thật thất bại</h2><p style="font-size:13px;color:#cbd5e1">Lệnh của Chủ tịch: <strong>${text}</strong></p><div class="box">${msg}</div><p style="font-size:12px;color:#94a3b8;margin-top:12px">Gợi ý: Nếu thông báo là <em>API key not valid</em>, hãy thử đổi sang dùng <strong>OpenRouter Key</strong> hoặc kiểm tra lại Key Gemini trong Google AI Studio.</p></body></html>`
+            html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fb7185;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:13px;word-break:break-word;color:#fda4af}</style></head><body><h2>❌ Gọi AI Thật thất bại</h2><p style="font-size:13px;color:#cbd5e1">Lệnh của Chủ tịch: <strong>${text}</strong></p><div class="box">${msg}</div><p style="font-size:12px;color:#94a3b8;margin-top:12px">Đã kiểm tra trên <strong>gemini-2.5-flash</strong> và <strong>gemini-2.0-flash</strong> (truyền qua ?key=). Hãy kiểm tra lại thông báo lỗi ở trên hoặc thử dùng <strong>OpenRouter Key</strong>.</p></body></html>`
           };
         }
       } else {
-        await new Promise(r => setTimeout(r, 800));
-        result = buildOfflineDeliverable(agent, text);
+        result = {
+          title: `Chưa gắn API Key`,
+          html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fbbf24;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px;font-size:13px}</style></head><body><h2>Chưa cấu hình API Key</h2><div class="box">Bấm nút <strong>AI Thật (API)</strong> ở góc trên và dán <strong>Gemini API Key (AQ. hoặc AIza...)</strong> hoặc <strong>OpenRouter Key</strong> rồi nhấn <strong>Lưu &amp; Kích hoạt</strong>.</div></body></html>`
+        };
       }
 
       agent.working = false;
@@ -874,7 +666,7 @@
       renderRoster();
 
       const idx = deliverablesStore.push(result) - 1;
-      addFeed(`<span class="text-emerald-300"><strong>[${agent.name}]:</strong> Đã xong! <button onclick="openDeliverable(${idx})" class="underline text-cyan-300 font-bold cursor-pointer">Mở xem &amp; chạy thử ngay</button></span>`);
+      addFeed(`<span class="text-emerald-300"><strong>[${agent.name}]:</strong> Đã xong! <button onclick="openDeliverable(${idx})" class="underline text-cyan-300 font-bold cursor-pointer">Mở xem &amp; chạy thử</button></span>`);
       openDeliverable(idx);
     }
 
@@ -887,15 +679,13 @@
       currentLookAt.lerp(desiredLookAt, 0.08);
       camRadius += (desiredRadius - camRadius) * 0.08;
 
-      AGENTS.forEach((agent, idx) => {
-        if (agent.headMesh) {
-          const speed = agent.working ? 6.5 : 2.0;
-          agent.headMesh.position.y = 0.88 + Math.sin(now * 0.001 * speed + idx) * 0.03;
-          agent.headMesh.rotation.y = Math.sin(now * 0.0015 + idx) * (agent.working ? 0.25 : 0.08);
+      AGENTS.forEach((a, i) => {
+        if (a.headMesh) {
+          a.headMesh.position.y = 0.88 + Math.sin(now * 0.001 * (a.working ? 6.5 : 2) + i) * 0.03;
+          a.headMesh.rotation.y = Math.sin(now * 0.0015 + i) * (a.working ? 0.25 : 0.08);
         }
-        if (agent.ringMesh) {
-          const isSel = selectedAgentId === agent.id;
-          agent.ringMesh.material.opacity = isSel ? 0.85 : (agent.working ? 0.5 : 0.2);
+        if (a.ringMesh) {
+          a.ringMesh.material.opacity = selectedAgentId === a.id ? 0.85 : (a.working ? 0.5 : 0.2);
         }
       });
 
@@ -911,88 +701,74 @@
       updateProjectedLabels();
     }
 
-    // Event Listeners
-    document.getElementById("orderForm").addEventListener("submit", (e) => {
+    // Sự kiện giao diện
+    document.getElementById("orderForm").onsubmit = e => {
       e.preventDefault();
-      const target = document.getElementById("targetAgentSelect").value;
-      const input = document.getElementById("orderInput");
-      issueOrder(target, input.value);
-      input.value = "";
-    });
-
-    document.getElementById("resetCamBtn").addEventListener("click", () => {
+      const inp = document.getElementById("orderInput");
+      issueOrder(document.getElementById("targetAgentSelect").value, inp.value);
+      inp.value = "";
+    };
+    document.getElementById("resetCamBtn").onclick = () => {
       selectedAgentId = null; camTheta = 0.45; camPhi = 0.88;
-      desiredRadius = window.innerWidth < 640 ? 25.5 : 21.0;
+      desiredRadius = window.innerWidth < 640 ? 25.5 : 21;
       desiredLookAt.set(0, 0.8, 0.2);
       renderRoster();
-    });
-
-    document.getElementById("focusChairmanBtn").addEventListener("click", () => {
-      selectedAgentId = null; desiredLookAt.set(0, 1.0, -5.6); desiredRadius = 11.5;
+    };
+    document.getElementById("focusChairmanBtn").onclick = () => {
+      selectedAgentId = null; desiredLookAt.set(0, 1, -5.6); desiredRadius = 11.5;
       if (window.innerWidth < 768) document.getElementById("rosterPanel").classList.add("hidden");
       renderRoster();
-    });
-
-    document.getElementById("toggleOrbitBtn").addEventListener("click", (e) => {
+    };
+    document.getElementById("toggleOrbitBtn").onclick = e => {
       autoOrbit = !autoOrbit;
       e.currentTarget.querySelector("span").textContent = `Tự xoay: ${autoOrbit ? "Bật" : "Tắt"}`;
-    });
-
-    document.getElementById("toggleRosterBtn").addEventListener("click", () => document.getElementById("rosterPanel").classList.toggle("hidden"));
-    document.getElementById("closeRosterBtn").addEventListener("click", () => document.getElementById("rosterPanel").classList.add("hidden"));
-
-    document.getElementById("toggleCmdBodyBtn").addEventListener("click", (e) => {
-      const isHidden = document.getElementById("cmdBody").classList.toggle("hidden");
-      e.currentTarget.innerHTML = isHidden ? '<i data-lucide="chevron-up" class="w-4 h-4"></i>' : '<i data-lucide="chevron-down" class="w-4 h-4"></i>';
+    };
+    document.getElementById("toggleRosterBtn").onclick = () => document.getElementById("rosterPanel").classList.toggle("hidden");
+    document.getElementById("closeRosterBtn").onclick = () => document.getElementById("rosterPanel").classList.add("hidden");
+    document.getElementById("toggleCmdBodyBtn").onclick = e => {
+      const h = document.getElementById("cmdBody").classList.toggle("hidden");
+      e.currentTarget.innerHTML = h ? '<i data-lucide="chevron-up" class="w-4 h-4"></i>' : '<i data-lucide="chevron-down" class="w-4 h-4"></i>';
       if (window.lucide) lucide.createIcons();
-    });
-
-    document.getElementById("closeCodeModalBtn").addEventListener("click", () => {
+    };
+    document.getElementById("closeCodeModalBtn").onclick = () => {
       document.getElementById("codeModal").classList.add("hidden");
       document.getElementById("codeModal").classList.remove("flex");
       document.getElementById("deliverableFrame").srcdoc = "";
-    });
-
-    document.getElementById("tabPlayBtn").addEventListener("click", () => {
+    };
+    document.getElementById("tabPlayBtn").onclick = () => {
       document.getElementById("playView").classList.remove("hidden");
       document.getElementById("sourceView").classList.add("hidden");
       document.getElementById("tabPlayBtn").className = "text-xs font-medium px-3 py-1.5 rounded-lg bg-cyan-600 text-white cursor-pointer";
-      document.getElementById("tabSourceBtn").className = "text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer";
-    });
-
-    document.getElementById("tabSourceBtn").addEventListener("click", () => {
+      document.getElementById("tabSourceBtn").className = "text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer";
+    };
+    document.getElementById("tabSourceBtn").onclick = () => {
       document.getElementById("playView").classList.add("hidden");
       document.getElementById("sourceView").classList.remove("hidden");
       document.getElementById("tabSourceBtn").className = "text-xs font-medium px-3 py-1.5 rounded-lg bg-cyan-600 text-white cursor-pointer";
-      document.getElementById("tabPlayBtn").className = "text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer";
-    });
-
-    document.getElementById("copyCodeBtn").addEventListener("click", (e) => {
-      const btn = e.currentTarget;
+      document.getElementById("tabPlayBtn").className = "text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 cursor-pointer";
+    };
+    document.getElementById("copyCodeBtn").onclick = e => {
+      const b = e.currentTarget;
       const code = document.getElementById("sourceCodePre").textContent;
-      const done = () => { btn.textContent = "Đã sao chép!"; setTimeout(() => { btn.textContent = "Sao chép Code"; }, 1800); };
+      const done = () => { b.textContent = "Đã sao chép!"; setTimeout(() => { b.textContent = "Sao chép Code"; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(code).then(done).catch(() => { document.execCommand("copy"); done(); });
       } else {
         const ta = document.createElement("textarea"); ta.value = code; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); done();
       }
-    });
-
-    // API Modal (4 AI Providers)
-    document.getElementById("openApiModalBtn").addEventListener("click", () => {
-      document.getElementById("keyOpenrouterInput").value = apiKeys.openrouter || "";
-      document.getElementById("keyClaudeInput").value = apiKeys.claude || "";
-      document.getElementById("keyOpenaiInput").value = apiKeys.openai || "";
-      document.getElementById("keyGeminiInput").value = apiKeys.gemini || "";
-      document.getElementById("keyDeepseekInput").value = apiKeys.deepseek || "";
+    };
+    document.getElementById("openApiModalBtn").onclick = () => {
+      ["openrouter", "claude", "openai", "gemini", "deepseek"].forEach(k => {
+        document.getElementById(`key${k[0].toUpperCase() + k.slice(1)}Input`).value = apiKeys[k] || "";
+      });
       document.getElementById("apiModal").classList.remove("hidden");
       document.getElementById("apiModal").classList.add("flex");
-    });
-    document.getElementById("closeApiModalBtn").addEventListener("click", () => {
+    };
+    document.getElementById("closeApiModalBtn").onclick = () => {
       document.getElementById("apiModal").classList.add("hidden");
       document.getElementById("apiModal").classList.remove("flex");
-    });
-    document.getElementById("saveApiBtn").addEventListener("click", () => {
+    };
+    document.getElementById("saveApiBtn").onclick = () => {
       apiKeys = {
         openrouter: document.getElementById("keyOpenrouterInput").value.trim().replace(/^Sk-or-/i, "sk-or-"),
         claude: document.getElementById("keyClaudeInput").value.trim(),
@@ -1004,18 +780,14 @@
       updateApiBadge();
       document.getElementById("apiModal").classList.add("hidden");
       document.getElementById("apiModal").classList.remove("flex");
-      addFeed(`<span class="text-amber-300"><strong>[Hệ thống]:</strong> ${hasAnyApiKey() ? "Đã kích hoạt Chế độ AI Thật cho đội ngũ Claude, ChatGPT, Gemini, DeepSeek!" : "Đã chuyển về chế độ nội bộ."}</span>`);
-    });
-    document.getElementById("clearApiBtn").addEventListener("click", () => {
+      addFeed(`<span class="text-amber-300"><strong>[Hệ thống]:</strong> ${hasAnyApiKey() ? "Đã kích hoạt Chế độ AI Thật!" : "Đã tắt API."}</span>`);
+    };
+    document.getElementById("clearApiBtn").onclick = () => {
       apiKeys = { openrouter: "", claude: "", openai: "", gemini: "", deepseek: "" };
-      document.getElementById("keyOpenrouterInput").value = "";
-      document.getElementById("keyClaudeInput").value = "";
-      document.getElementById("keyOpenaiInput").value = "";
-      document.getElementById("keyGeminiInput").value = "";
-      document.getElementById("keyDeepseekInput").value = "";
+      ["Openrouter", "Claude", "Openai", "Gemini", "Deepseek"].forEach(k => document.getElementById(`key${k}Input`).value = "");
       try { localStorage.removeItem("ai_office_4keys"); } catch (e) {}
       updateApiBadge();
-    });
+    };
 
     window.addEventListener("resize", () => {
       if (!renderer || !camera) return;
@@ -1035,3 +807,4 @@
   </script>
 </body>
 </html>
+```
