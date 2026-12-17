@@ -203,7 +203,7 @@
         </div>
         <div>
           <label class="block text-[11px] font-medium text-purple-300 mb-1">Gemini (Phòng Marketing - Google)</label>
-          <input id="keyGeminiInput" type="password" placeholder="AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          <input id="keyGeminiInput" type="password" placeholder="AQ... hoặc AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
         </div>
         <div>
           <label class="block text-[11px] font-medium text-amber-300 mb-1">DeepSeek (Phòng Tài chính - DeepSeek)</label>
@@ -317,7 +317,6 @@
     let currentLookAt = new THREE.Vector3(0, 0.8, 0.2);
     let desiredLookAt = new THREE.Vector3(0, 0.8, 0.2);
 
-    // Built-in Rich Deliverable Templates
     const TEMPLATES = {
       shooter: {
         title: "Game Bắn Máy Bay Không Gian",
@@ -341,7 +340,7 @@
         badge.className = "text-[10px] sm:text-[11px] bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 sm:px-2 py-0.5 rounded-full font-medium shrink-0";
       } else {
         badge.textContent = "4/4 AI";
-        badge.className = "text-[10px] sm:text-[11px] bg-emerald-500/20 text-emerald-300 border-emerald-500/40 px-1.5 sm:px-2 py-0.5 rounded-full font-medium shrink-0";
+        badge.className = "text-[10px] sm:text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 sm:px-2 py-0.5 rounded-full font-medium shrink-0";
       }
     }
 
@@ -687,22 +686,15 @@
 
     function buildOfflineDeliverable(agent, cmd) {
       const l = cmd.toLowerCase();
-      if (l.includes("bắn") || l.includes("máy bay") || l.includes("phi thuyền") || l.includes("shooter")) {
-        return TEMPLATES.shooter;
-      }
-      if (l.includes("caro") || l.includes("cờ")) {
-        return TEMPLATES.caro;
-      }
-      if (l.includes("rắn") || l.includes("snake")) {
-        return TEMPLATES.snake;
-      }
+      if (l.includes("bắn") || l.includes("máy bay") || l.includes("phi thuyền") || l.includes("shooter")) return TEMPLATES.shooter;
+      if (l.includes("caro") || l.includes("cờ")) return TEMPLATES.caro;
+      if (l.includes("rắn") || l.includes("snake")) return TEMPLATES.snake;
       if (l.includes("game") || l.includes("trò chơi")) {
         return {
           title: `Cần gắn API Key để tạo: ${cmd}`,
-          html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;line-height:1.6}h2{color:#fbbf24;margin-top:0;font-size:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;font-size:13px;margin-top:10px}.tag{display:inline-block;background:#f59e0b;color:#020617;font-weight:bold;font-size:11px;padding:2px 8px;border-radius:99px;margin-bottom:8px}</style></head><body><span class="tag">Chưa bật AI Thật</span><h2>Không thể tự tạo "${cmd}" ở chế độ offline</h2><div class="card">Lúc này huy hiệu góc trên đang hiện <strong>4/4 AI (offline)</strong> do chưa có API Key (mỗi lần mở lại bản xem trước Key có thể bị xóa).<br><br><strong>Cách khắc phục:</strong><br>1. Bấm biểu tượng <strong>ngôi sao ✨</strong> ở góc trên.<br>2. Dán <strong>Gemini API Key</strong> hoặc <strong>OpenRouter Key</strong> vào.<br>3. Bấm <strong>Lưu &amp; Kích hoạt</strong> đến khi huy hiệu chuyển sang màu <strong>vàng (AI Thật)</strong> rồi gửi lại lệnh!</div></body></html>`
+          html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;line-height:1.6}h2{color:#fbbf24;margin-top:0;font-size:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:14px;font-size:13px;margin-top:10px}.tag{display:inline-block;background:#f59e0b;color:#020617;font-weight:bold;font-size:11px;padding:2px 8px;border-radius:99px;margin-bottom:8px}</style></head><body><span class="tag">Chưa bật AI Thật</span><h2>Không thể tự tạo "${cmd}" ở chế độ offline</h2><div class="card">Lúc này chưa có API Key.<br><br><strong>Cách khắc phục:</strong><br>1. Bấm biểu tượng <strong>ngôi sao ✨</strong> ở góc trên.<br>2. Dán <strong>Gemini API Key</strong> hoặc <strong>OpenRouter Key</strong> vào.<br>3. Bấm <strong>Lưu &amp; Kích hoạt</strong> rồi gửi lại lệnh!</div></body></html>`
         };
       }
-      // Dynamic HTML document/report for any custom business/marketing/finance order
       const bodyHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:18px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;line-height:1.55}h2{color:#38bdf8;margin-top:0;font-size:16px}.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-top:10px;font-size:13px}.tag{display:inline-block;background:#0284c7;color:#fff;font-size:11px;padding:2px 8px;border-radius:99px;margin-bottom:8px}</style></head><body><span class="tag">${agent.dept} · ${agent.name}</span><h2>Kết quả thực thi: ${cmd}</h2><div class="card"><strong>1. Tóm tắt phương án:</strong><br>Đã phân tích yêu cầu của Chủ tịch và thiết lập quy trình triển khai nhanh cho "${cmd}".</div><div class="card"><strong>2. Hành động đề xuất:</strong><br>- Phân bổ nguồn lực ưu tiên từ ${agent.dept}.<br>- Đo lường KPI hoàn thành trong 48 giờ tới.<br><br><em>Mẹo: Gắn Gemini API Key ở nút "AI Thật (API)" góc trên để AI tự viết nội dung &amp; code tùy biến 100% cho mọi lệnh!</em></div></body></html>`;
       return { title: `${agent.dept}: ${cmd}`, html: bodyHtml };
     }
@@ -713,51 +705,58 @@
 
     async function callProviderAPI(provider, prompt) {
       if (provider === "gemini" && apiKeys.gemini) {
-        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        const cleanKey = apiKeys.gemini.trim().replace(/^['"]|['"]$/g, "");
+        const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
         let lastErr = "";
         for (const m of models) {
           try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKeys.gemini)}`, {
+            const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){m}:generateContent?key=${encodeURIComponent(cleanKey)}`;
+            const res = await fetch(url, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": cleanKey
+              },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }]
+              })
             });
+            const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-              const errJson = await res.json().catch(() => ({}));
-              lastErr = errJson?.error?.message || `HTTP ${res.status}`;
+              lastErr = `[${m}] HTTP ${res.status}: ${data?.error?.message || "Lỗi không xác định"}`;
               continue;
             }
-            const data = await res.json();
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
             if (txt) return txt;
+            lastErr = `[${m}] Google trả về phản hồi rỗng.`;
           } catch (e) {
-            lastErr = e.message || "Lỗi kết nối";
+            lastErr = `[${m}] ${e.message || "Lỗi kết nối mạng / CORS"}`;
           }
         }
-        throw new Error(`Gemini: ${lastErr || "Không phản hồi"}`);
+        throw new Error(`Gemini lỗi -> ${lastErr}`);
       }
       if (provider === "openai" && apiKeys.openai) {
-        const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        const res = await fetch("[https://api.openai.com/v1/chat/completions](https://api.openai.com/v1/chat/completions)", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKeys.openai}` },
           body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "user", content: prompt }] })
         });
-        if (!res.ok) throw new Error("OpenAI API Error");
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}: ${data?.error?.message || "Lỗi"}`);
         return data?.choices?.[0]?.message?.content || "";
       }
       if (provider === "deepseek" && apiKeys.deepseek) {
-        const res = await fetch("https://api.deepseek.com/chat/completions", {
+        const res = await fetch("[https://api.deepseek.com/chat/completions](https://api.deepseek.com/chat/completions)", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKeys.deepseek}` },
           body: JSON.stringify({ model: "deepseek-chat", messages: [{ role: "user", content: prompt }] })
         });
-        if (!res.ok) throw new Error("DeepSeek API Error");
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(`DeepSeek HTTP ${res.status}: ${data?.error?.message || "Lỗi"}`);
         return data?.choices?.[0]?.message?.content || "";
       }
       if (provider === "claude" && apiKeys.claude) {
-        const res = await fetch("https://api.anthropic.com/v1/messages", {
+        const res = await fetch("[https://api.anthropic.com/v1/messages](https://api.anthropic.com/v1/messages)", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -767,15 +766,15 @@
           },
           body: JSON.stringify({ model: "claude-3-5-sonnet-latest", max_tokens: 4096, messages: [{ role: "user", content: prompt }] })
         });
-        if (!res.ok) throw new Error("Claude API Error");
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(`Claude HTTP ${res.status}: ${data?.error?.message || "Lỗi"}`);
         return data?.content?.[0]?.text || "";
       }
-      throw new Error("Missing key for " + provider);
+      throw new Error("Thiếu key cho " + provider);
     }
 
     async function callOpenRouter(modelId, prompt) {
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      const res = await fetch("[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -783,13 +782,14 @@
         },
         body: JSON.stringify({ model: modelId, messages: [{ role: "user", content: prompt }] })
       });
-      if (!res.ok) throw new Error("OpenRouter API Error");
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(`OpenRouter HTTP ${res.status}: ${data?.error?.message || "Lỗi"}`);
       return data?.choices?.[0]?.message?.content || "";
     }
 
     async function executeRealAI(agent, cmd) {
-      const prompt = `Bạn là ${agent.name}, nhân viên phụ trách ${agent.dept} của một công ty. Chủ tịch vừa giao lệnh: "${cmd}". Hãy thực hiện lệnh này ngay! Trả về MỘT khối code HTML hoàn chỉnh (tự chứa CSS/JS, chạy được ngay trong iframe, giao diện tối hiện đại) để giải quyết đúng yêu cầu (nếu là game hãy code game chơi được ngay; nếu là báo cáo/kịch bản/kế hoạch hãy trình bày thành trang HTML đẹp mắt). Chỉ trả về code HTML, không giải thích thừa.`;
+      const prompt = `Bạn là ${agent.name}, nhân viên phụ trách ${agent.dept} của một công ty. Chủ tịch vừa giao lệnh: "${cmd}". Hãy thực hiện lệnh này ngay! Trả về MỘT khối code HTML hoàn chỉnh (tự chứa CSS/JS, chạy được ngay trong iframe, giao diện tối hiện đại) để giải quyết đúng yêu cầu (nếu là game hãy code game chơi được ngay; nếu là báo cáo/kịch bản/kế hoạch/câu hỏi hãy trình bày thành trang HTML đẹp mắt). Chỉ trả về code HTML, không giải thích thừa.`;
+
       if (apiKeys.openrouter) {
         const orModels = {
           sales: "openai/gpt-4o-mini",
@@ -804,10 +804,12 @@
         } catch (e) {
           raw = cleanHtmlOutput(await callOpenRouter("openrouter/free", prompt));
         }
-        if (raw.includes("<")) {
-          return { title: `${agent.name} (${agent.dept}): ${cmd}`, html: raw };
+        if (raw) {
+          const finalHtml = raw.includes("<") ? raw : `<!DOCTYPE html><html><body style="margin:0;padding:18px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;white-space:pre-wrap">${raw}</body></html>`;
+          return { title: `${agent.name} (${agent.dept}): ${cmd}`, html: finalHtml };
         }
       }
+
       const mapOrder = {
         sales: ["openai", "gemini", "claude", "deepseek"],
         tech: ["claude", "gemini", "openai", "deepseek"],
@@ -815,17 +817,20 @@
         fin: ["deepseek", "gemini", "openai", "claude"]
       };
       const candidates = (mapOrder[agent.id] || ["gemini", "openai", "claude", "deepseek"]).filter(k => apiKeys[k]);
+      const errors = [];
+
       for (const p of candidates) {
         try {
           const raw = cleanHtmlOutput(await callProviderAPI(p, prompt));
-          if (raw.includes("<")) {
-            return { title: `${agent.name} (${agent.dept}): ${cmd}`, html: raw };
+          if (raw) {
+            const finalHtml = raw.includes("<") ? raw : `<!DOCTYPE html><html><body style="margin:0;padding:18px;background:#0f172a;color:#e2e8f0;font-family:sans-serif;white-space:pre-wrap">${raw}</body></html>`;
+            return { title: `${agent.name} (${agent.dept}): ${cmd}`, html: finalHtml };
           }
         } catch (e) {
-          // Try next configured key
+          errors.push(e.message || `${p} lỗi`);
         }
       }
-      throw new Error("All configured APIs failed");
+      throw new Error(errors.join(" | ") || "Không gọi được API nào");
     }
 
     async function issueOrder(targetId, cmdText) {
@@ -849,11 +854,15 @@
         try {
           result = await executeRealAI(agent, text);
         } catch (err) {
-          addFeed(`<span class="text-rose-400"><strong>[Lỗi API]:</strong> ${err?.message || "Kiểm tra lại Key/mạng"} — tạm chuyển chế độ nội bộ.</span>`);
-          result = buildOfflineDeliverable(agent, text);
+          const msg = err?.message || "Kiểm tra lại Key/mạng";
+          addFeed(`<span class="text-rose-400"><strong>[Lỗi API thật]:</strong> ${msg}</span>`);
+          result = {
+            title: `Lỗi kết nối API: ${agent.name}`,
+            html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fb7185;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:13px;word-break:break-word;color:#fda4af}</style></head><body><h2>❌ Gọi AI Thật thất bại</h2><p style="font-size:13px;color:#cbd5e1">Lệnh của Chủ tịch: <strong>${text}</strong></p><div class="box">${msg}</div><p style="font-size:12px;color:#94a3b8;margin-top:12px">Gợi ý: Nếu thông báo là <em>API key not valid</em>, hãy thử đổi sang dùng <strong>OpenRouter Key</strong> hoặc kiểm tra lại Key Gemini trong Google AI Studio.</p></body></html>`
+          };
         }
       } else {
-        await new Promise(r => setTimeout(r, 1000));
+        await new Promise(r => setTimeout(r, 800));
         result = buildOfflineDeliverable(agent, text);
       }
 
@@ -865,7 +874,7 @@
       renderRoster();
 
       const idx = deliverablesStore.push(result) - 1;
-      addFeed(`<span class="text-emerald-300"><strong>[${agent.name}]:</strong> Đã hoàn thành! <button onclick="openDeliverable(${idx})" class="underline text-cyan-300 font-bold cursor-pointer">Mở xem &amp; chạy thử ngay</button></span>`);
+      addFeed(`<span class="text-emerald-300"><strong>[${agent.name}]:</strong> Đã xong! <button onclick="openDeliverable(${idx})" class="underline text-cyan-300 font-bold cursor-pointer">Mở xem &amp; chạy thử ngay</button></span>`);
       openDeliverable(idx);
     }
 
