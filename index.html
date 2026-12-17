@@ -1,19 +1,17 @@
-html
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Văn phòng AI 3D — Tòa nhà Điều hành Chủ tịch</title>
-  <!-- Tailwind CSS 3.4.17 -->
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
   <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Lucide Icons 0.460.0 -->
+  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Font Inter -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
@@ -54,10 +52,10 @@ html
   <!-- Nền Canvas 3D -->
   <div id="officeCanvas"></div>
 
-  <!-- Lớp nhãn 3D nổi -->
+  <!-- Lớp nhãn 3D chiếu lên màn hình -->
   <div id="labelsLayer"></div>
 
-  <!-- Thanh tiêu đề trên cùng -->
+  <!-- Header -->
   <header class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 pointer-events-none">
     <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
       <div class="glass rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-3 pointer-events-auto min-w-0">
@@ -69,12 +67,12 @@ html
             <h1 class="text-xs sm:text-base font-bold text-white truncate">Văn phòng AI 3D</h1>
             <span id="aiModeBadge" class="text-[10px] sm:text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full font-medium shrink-0">4/4 AI</span>
           </div>
-          <p class="hidden sm:block text-[11px] text-slate-400">Chủ tịch: Bạn · Giao bất kỳ việc gì cho 4 phòng ban AI thực thi</p>
+          <p class="hidden sm:block text-[11px] text-slate-400">Chủ tịch: Bạn · Giao bất kỳ việc gì cho 4 phòng ban AI</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto shrink-0">
-        <button id="openApiModalBtn" class="glass hover:bg-slate-800 text-xs font-medium px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 text-amber-300 border border-amber-500/30 transition cursor-pointer" title="Cấu hình API Key">
+        <button id="openApiModalBtn" class="glass hover:bg-slate-800 text-xs font-medium px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 text-amber-300 border border-amber-500/30 transition cursor-pointer" title="Kết nối API Key">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
           <span class="hidden sm:inline">AI Thật (API)</span>
         </button>
@@ -94,7 +92,7 @@ html
     </div>
   </header>
 
-  <!-- Bảng danh sách phòng ban bên trái -->
+  <!-- Bảng danh sách phòng ban (ẩn mặc định trên điện thoại) -->
   <aside id="rosterPanel" class="hidden md:block fixed top-16 sm:top-20 left-2.5 sm:left-4 z-30 w-64 sm:w-72 glass rounded-2xl p-3.5 space-y-2.5 max-h-[55vh] overflow-y-auto shadow-2xl">
     <div class="flex items-center justify-between px-1">
       <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Phòng ban &amp; Nhân sự AI</span>
@@ -109,23 +107,20 @@ html
       </div>
       <i data-lucide="crown" class="w-4 h-4 text-amber-400"></i>
     </button>
-    <div id="rosterList" class="space-y-2">
-      <!-- Render tự động bằng JS -->
-    </div>
+    <div id="rosterList" class="space-y-2"></div>
   </aside>
 
-  <!-- Thanh ra lệnh dưới cùng -->
+  <!-- Thanh lệnh dưới cùng -->
   <section class="fixed bottom-2.5 sm:bottom-5 left-2.5 right-2.5 z-20 pointer-events-none">
     <div class="max-w-2xl mx-auto glass rounded-2xl p-2.5 sm:p-3.5 space-y-2 pointer-events-auto shadow-2xl">
       <div class="flex items-center justify-between gap-2">
         <div id="officeFeed" class="flex-1 text-[11px] sm:text-xs text-slate-200 bg-slate-950/80 border border-slate-700/80 rounded-xl px-2.5 sm:px-3 py-2 max-h-20 sm:max-h-28 overflow-y-auto space-y-1.5">
-          <div class="text-blue-300"><strong>[Hệ thống]</strong> Văn phòng AI 3D sẵn sàng! Bấm nút ✨ góc trên để gắn API Key (AI Thật) trước khi giao việc.</div>
+          <div class="text-blue-300"><strong>[Hệ thống]</strong> Văn phòng AI 3D sẵn sàng! Bấm nút ✨ góc trên để gắn API Key (AI Thật).</div>
         </div>
         <button id="toggleCmdBodyBtn" class="text-slate-400 hover:text-white p-1.5 rounded-lg bg-slate-800/60 border border-slate-700/60 shrink-0 cursor-pointer" title="Thu gọn / Mở rộng">
           <i data-lucide="chevron-down" class="w-4 h-4"></i>
         </button>
       </div>
-
       <div id="cmdBody">
         <form id="orderForm" class="flex items-center gap-1.5 sm:gap-2">
           <select id="targetAgentSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-2 py-2 text-[11px] sm:text-xs text-slate-200 max-w-[115px] sm:max-w-none focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -136,7 +131,7 @@ html
             <option value="fin">DeepSeek (Tài chính)</option>
           </select>
           <input id="orderInput" type="text" placeholder="Giao bất kỳ việc gì cho nhân viên..." class="flex-1 min-w-0 bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-          <button type="submit" class="bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-xs sm:text-sm font-medium px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1 transition shrink-0 cursor-pointer">
+          <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-medium px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1 shrink-0 cursor-pointer">
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Ra lệnh</span>
           </button>
@@ -145,7 +140,7 @@ html
     </div>
   </section>
 
-  <!-- Modal Chạy thử / Xem Code sản phẩm -->
+  <!-- Modal kết quả (#codeModal) -->
   <div id="codeModal" class="fixed inset-0 z-40 bg-slate-950/85 hidden items-center justify-center p-3 sm:p-6">
     <div class="glass rounded-2xl max-w-2xl w-full p-4 space-y-3 shadow-2xl border border-cyan-500/40">
       <div class="flex items-center justify-between gap-2">
@@ -176,20 +171,20 @@ html
     </div>
   </div>
 
-  <!-- Modal Cấu hình API Key -->
+  <!-- Modal AI Thật (API) -->
   <div id="apiModal" class="fixed inset-0 z-50 bg-slate-950/85 hidden items-center justify-center p-4">
     <div class="glass rounded-2xl max-w-md w-full p-5 space-y-3 shadow-2xl border border-amber-500/40 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold text-white flex items-center gap-2">
           <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
-          <span>Kết nối 4 Nhân viên AI Thật (API)</span>
+          <span>AI Thật (API) — Kết nối 4 Phòng ban</span>
         </h3>
         <button id="closeApiModalBtn" class="text-slate-400 hover:text-white p-1 cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <p class="text-[11px] text-slate-300 leading-relaxed">
-        Dán <strong>1 Key OpenRouter</strong> để gọi cùng lúc 4 AI thật, hoặc dán Key riêng cho từng nhân viên bên dưới. Hỗ trợ đầy đủ định dạng Gemini Key mới <strong>AQ.</strong> và cũ <strong>AIza...</strong>.
+        Dán <strong>1 Key OpenRouter</strong> để gọi cả 4 AI thật, hoặc dán Key riêng bên dưới. Gemini hỗ trợ cả định dạng mới <strong>AQ.</strong> và cũ <strong>AIza...</strong>.
       </p>
       <div class="space-y-2.5 text-xs">
         <div class="p-2.5 rounded-xl bg-blue-950/50 border border-blue-500/40">
@@ -197,7 +192,7 @@ html
           <input id="keyOpenrouterInput" type="password" placeholder="sk-or-v1-..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-purple-300 mb-1">Gemini (Phòng Marketing - Google AI Studio)</label>
+          <label class="block text-[11px] font-medium text-purple-300 mb-1">Gemini (Phòng Marketing - Google)</label>
           <input id="keyGeminiInput" type="password" placeholder="AQ... hoặc AIza..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-purple-500" />
         </div>
         <div>
@@ -209,7 +204,7 @@ html
           <input id="keyOpenaiInput" type="password" placeholder="sk-..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
-          <label class="block text-[11px] font-medium text-amber-300 mb-1">DeepSeek (Phòng Tài chính - DeepSeek)</label>
+          <label class="block text-[11px] font-medium text-amber-300 mb-1">DeepSeek (Phòng Tài chính)</label>
           <input id="keyDeepseekInput" type="password" placeholder="sk-..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
       </div>
@@ -221,12 +216,11 @@ html
   </div>
 
   <script>
-    // Danh sách 4 phòng ban AI
     const AGENTS = [
-      { id: "sales", name: "ChatGPT", dept: "Phòng Kinh doanh", color: 0x10b981, carpetColor: 0x064e3b, badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", pos: { x: -5.2, z: 3.2 }, doorSide: "right", status: "Sẵn sàng", task: "Theo dõi khách hàng B2B", progress: 100, working: false, meshGroup: null, screenMat: null, headMesh: null, ringMesh: null },
-      { id: "tech", name: "Claude", dept: "Phòng Công nghệ", color: 0x06b6d4, carpetColor: 0x164e63, badgeClass: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40", pos: { x: 5.2, z: 3.2 }, doorSide: "left", status: "Sẵn sàng", task: "Sẵn sàng code game & app", progress: 100, working: false, meshGroup: null, screenMat: null, headMesh: null, ringMesh: null },
-      { id: "mkt", name: "Gemini", dept: "Phòng Marketing", color: 0xa855f7, carpetColor: 0x4c1d95, badgeClass: "bg-purple-500/20 text-purple-300 border-purple-500/40", pos: { x: -5.2, z: -2.8 }, doorSide: "right", status: "Sẵn sàng", task: "Lên kế hoạch nội dung", progress: 100, working: false, meshGroup: null, screenMat: null, headMesh: null, ringMesh: null },
-      { id: "fin", name: "DeepSeek", dept: "Phòng Tài chính", color: 0xf59e0b, carpetColor: 0x78350f, badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40", pos: { x: 5.2, z: -2.8 }, doorSide: "left", status: "Sẵn sàng", task: "Cân đối quỹ tiền mặt", progress: 100, working: false, meshGroup: null, screenMat: null, headMesh: null, ringMesh: null }
+      { id: "sales", name: "ChatGPT", dept: "Phòng Kinh doanh", color: 0x10b981, carpetColor: 0x064e3b, badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", pos: { x: -5.2, z: 3.2 }, doorSide: "right", status: "Sẵn sàng", task: "Theo dõi khách hàng B2B", progress: 100, working: false },
+      { id: "tech", name: "Claude", dept: "Phòng Công nghệ", color: 0x06b6d4, carpetColor: 0x164e63, badgeClass: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40", pos: { x: 5.2, z: 3.2 }, doorSide: "left", status: "Sẵn sàng", task: "Sẵn sàng code game & app", progress: 100, working: false },
+      { id: "mkt", name: "Gemini", dept: "Phòng Marketing", color: 0xa855f7, carpetColor: 0x4c1d95, badgeClass: "bg-purple-500/20 text-purple-300 border-purple-500/40", pos: { x: -5.2, z: -2.8 }, doorSide: "right", status: "Sẵn sàng", task: "Lên kế hoạch nội dung", progress: 100, working: false },
+      { id: "fin", name: "DeepSeek", dept: "Phòng Tài chính", color: 0xf59e0b, carpetColor: 0x78350f, badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/40", pos: { x: 5.2, z: -2.8 }, doorSide: "left", status: "Sẵn sàng", task: "Cân đối quỹ tiền mặt", progress: 100, working: false }
     ];
 
     let scene, camera, renderer, raycaster, pointer;
@@ -241,13 +235,10 @@ html
 
     const hasAnyApiKey = () => Boolean(apiKeys.openrouter || apiKeys.claude || apiKeys.openai || apiKeys.gemini || apiKeys.deepseek);
 
-    // Thông số điều khiển camera 3D
     let isDragging = false, prevPtr = { x: 0, y: 0 };
     let camTheta = 0.45, camPhi = 0.88;
-    let camRadius = window.innerWidth < 640 ? 25.5 : 21.0;
-    let desiredRadius = camRadius;
-    let currentLookAt = new THREE.Vector3(0, 0.8, 0.2);
-    let desiredLookAt = new THREE.Vector3(0, 0.8, 0.2);
+    let camRadius = window.innerWidth < 640 ? 25.5 : 21.0, desiredRadius = camRadius;
+    let currentLookAt = new THREE.Vector3(0, 0.8, 0.2), desiredLookAt = new THREE.Vector3(0, 0.8, 0.2);
 
     function updateApiBadge() {
       const badge = document.getElementById("aiModeBadge");
@@ -323,7 +314,6 @@ html
       cg.add(createGlassWall(1.9, 2.4, 0.1, -1.85, 1.2, 2.0, 0x3b82f6));
       cg.add(createGlassWall(1.9, 2.4, 0.1, 1.85, 1.2, 2.0, 0x3b82f6));
       const cd = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.14, 1.2), new THREE.MeshStandardMaterial({ color: 0x0f172a })); cd.position.set(0, 0.85, -0.3); cg.add(cd);
-      const trim = new THREE.Mesh(new THREE.BoxGeometry(2.82, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0x60a5fa })); trim.position.set(0, 0.88, 0.3); cg.add(trim);
       const cm = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 0.06), new THREE.MeshStandardMaterial({ color: 0x020617, emissive: 0x2563eb, emissiveIntensity: 0.55 })); cm.position.set(0, 1.3, -0.45); cg.add(cm);
       scene.add(cg);
 
@@ -482,24 +472,19 @@ html
 
     const cleanHtml = raw => raw.replace(/^```html\s*/i, "").replace(/^```\s*/i, "").replace(/```\s*$/i, "").trim();
 
-    // Gọi API trực tiếp tới từng nhà cung cấp
     async function callProviderAPI(provider, prompt) {
       if (provider === "gemini" && apiKeys.gemini) {
         const cleanKey = apiKeys.gemini.trim().replace(/^['"]|['"]$/g, "");
-        // Cập nhật danh sách model mới nhất (loại bỏ hoàn toàn 2.5, 2.0, 1.5)
         const models = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
         const allErrs = [];
 
         for (const m of models) {
           try {
-            // Chỉ truyền API key qua query param ?key= (KHÔNG gửi header x-goog-api-key)
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(cleanKey)}`;
             const res = await fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }]
-              })
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
@@ -508,7 +493,7 @@ html
             }
             const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
             if (txt) return txt;
-            allErrs.push(`[${m}] Google trả về phản hồi rỗng.`);
+            allErrs.push(`[${m}] Phản hồi rỗng từ Google.`);
           } catch (e) {
             allErrs.push(`[${m}] ${e.message || "Lỗi kết nối mạng / CORS"}`);
           }
@@ -560,10 +545,7 @@ html
     async function callOpenRouter(modelId, prompt) {
       const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKeys.openrouter}`
-        },
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKeys.openrouter}` },
         body: JSON.stringify({ model: modelId, messages: [{ role: "user", content: prompt }] })
       });
       const data = await res.json().catch(() => ({}));
@@ -643,13 +625,13 @@ html
           addFeed(`<span class="text-rose-400"><strong>[Lỗi API thật]:</strong> ${msg}</span>`);
           result = {
             title: `Lỗi kết nối API: ${agent.name}`,
-            html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fb7185;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:13px;word-break:break-word;color:#fda4af}</style></head><body><h2>❌ Gọi AI Thật thất bại</h2><p style="font-size:13px;color:#cbd5e1">Lệnh của Chủ tịch: <strong>${text}</strong></p><div class="box">${msg}</div><p style="font-size:12px;color:#94a3b8;margin-top:12px">Đã gọi trên <strong>gemini-3.5-flash-lite</strong> và <strong>gemini-3.8-flash</strong> (qua query param ?key=). Hãy kiểm tra lại thông báo lỗi ở trên hoặc thử dùng <strong>OpenRouter Key</strong>.</p></body></html>`
+            html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fb7185;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #f43f5e;border-radius:10px;padding:14px;font-size:13px;word-break:break-word;color:#fda4af}</style></head><body><h2>❌ Gọi AI Thật thất bại</h2><p style="font-size:13px;color:#cbd5e1">Lệnh của Chủ tịch: <strong>${text}</strong></p><div class="box">${msg}</div><p style="font-size:12px;color:#94a3b8;margin-top:12px">Đã kiểm tra trên <strong>gemini-3.5-flash-lite</strong> và <strong>gemini-3.8-flash</strong> (truyền qua query parameter ?key=). Hãy kiểm tra lại thông báo lỗi ở trên hoặc thử dùng <strong>OpenRouter Key</strong>.</p></body></html>`
           };
         }
       } else {
         result = {
           title: `Chưa gắn API Key`,
-          html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fbbf24;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px;font-size:13px}</style></head><body><h2>⚠️ Chưa cấu hình API Key</h2><div class="box">Bấm nút <strong>AI Thật (API)</strong> ở góc trên và dán <strong>Gemini API Key (AQ... hoặc AIza...)</strong> hoặc <strong>OpenRouter Key</strong> rồi nhấn <strong>Lưu &amp; Kích hoạt</strong>.</div></body></html>`
+          html: `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:20px;background:#0f172a;color:#f8fafc;font-family:sans-serif;line-height:1.6}h2{color:#fbbf24;margin-top:0;font-size:16px}.box{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px;font-size:13px}</style></head><body><h2>⚠️ Chưa có API Key</h2><div class="box">Vui lòng bấm nút <strong>AI Thật (API)</strong> ở góc trên và dán <strong>Gemini API Key (AQ... hoặc AIza...)</strong> hoặc <strong>OpenRouter Key</strong> rồi nhấn <strong>Lưu &amp; Kích hoạt</strong>.</div></body></html>`
         };
       }
 
@@ -696,7 +678,6 @@ html
       updateProjectedLabels();
     }
 
-    // Sự kiện giao diện
     document.getElementById("orderForm").onsubmit = e => {
       e.preventDefault();
       const inp = document.getElementById("orderInput");
@@ -802,3 +783,4 @@ html
   </script>
 </body>
 </html>
+```
